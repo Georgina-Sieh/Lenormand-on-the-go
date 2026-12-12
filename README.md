@@ -18,5 +18,6 @@ To move your readings to another device, use Export library on the Journal page,
 
 Cards load from `cards/1.svg` to `cards/36.svg`, plus `cards/back.svg`. Replace any file with your own art under the same name and the app picks it up.
 
+## Editing
 
 The page is built from `src/shell.html`, `src/app.js`, `meanings.md` and `data/lenormand-nuance.json`. After editing, run `python3 tools/build.py` to rebuild `index.html`. `python3 tools/make_cards.py` recreates missing placeholder cards.
