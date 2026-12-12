@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Lenormand on the Go</title>
+<meta name="claude:search" content="A Lenormand card reading app with a storybook look. Pick a spread from a bookshelf, ask a question, let the app shuffle and deal or tap the cards you drew, then copy the reading for Claude. A journal keeps readings in books with dated notes, and a card library shows all 36 meanings. Indigo and parchment colors with painted swirls, like an old fairytale deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,400..600&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{
+ --bg:#E3E4F7;--wash1:#CFD2F4;--wash2:#EAD9EC;
+ --paper:#FFFBF2;--paper2:#F5EDDB;--ink:#262A57;--muted:#64678E;--line:#E6DCC4;
+ --indigo:#3F44A0;--indigo-soft:#D5D8F6;--gold:#B98B35;--gold-soft:#E7D4A6;--rose:#C9798E;
+ --side:#2B2F6E;--side2:#353A82;--side-ink:#EFEBFB;--side-mut:#B9B8E3;
+ --btn:#4B51B6;--btn-ink:#FFFFFF;--good:#3E7D5C;--bad:#B0524F;
+ --shadow:rgba(38,42,87,.16);--glow:#C9CCF2;--plank:#9C7552;--plank2:#7A583B;
+ --font-body:'Nunito',system-ui,-apple-system,sans-serif;--font-display:'Fraunces',Georgia,serif;
+ --stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%233F44A0' fill-opacity='.10'%3E%3Ccircle cx='20' cy='30' r='1.6'/%3E%3Ccircle cx='160' cy='60' r='1.2'/%3E%3Ccircle cx='90' cy='150' r='1.4'/%3E%3Ccircle cx='200' cy='190' r='1.6'/%3E%3Cpath d='M120 20c1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8z'/%3E%3Cpath d='M40 170c1 5 2 6 7 7-5 1-6 2-7 7-1-5-2-6-7-7 5-1 6-2 7-7z'/%3E%3C/g%3E%3C/svg%3E");
+ color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#15173A;--wash1:#232766;--wash2:#2C2257;
+ --paper:#22265A;--paper2:#2C3168;--ink:#F2EDE0;--muted:#B5B4D8;--line:#383D78;
+ --indigo:#AEB4FF;--indigo-soft:#343A80;--gold:#E2C27C;--gold-soft:#5A5279;--rose:#E3A2B4;
+ --side:#0F1130;--side2:#1D2055;--side-ink:#ECE9FB;--side-mut:#A9A8D6;
+ --btn:#A3AAFF;--btn-ink:#15173A;--good:#8FD0AC;--bad:#F0A39E;
+ --shadow:rgba(0,0,0,.38);--glow:#3E4398;--plank:#5E4632;--plank2:#45321F;
+ --stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23F2E2B0' fill-opacity='.16'%3E%3Ccircle cx='20' cy='30' r='1.6'/%3E%3Ccircle cx='160' cy='60' r='1.2'/%3E%3Ccircle cx='90' cy='150' r='1.4'/%3E%3Ccircle cx='200' cy='190' r='1.6'/%3E%3Cpath d='M120 20c1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8z'/%3E%3Cpath d='M40 170c1 5 2 6 7 7-5 1-6 2-7 7-1-5-2-6-7-7 5-1 6-2 7-7z'/%3E%3C/g%3E%3C/svg%3E");
+ color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#15173A;--wash1:#232766;--wash2:#2C2257;
+ --paper:#22265A;--paper2:#2C3168;--ink:#F2EDE0;--muted:#B5B4D8;--line:#383D78;
+ --indigo:#AEB4FF;--indigo-soft:#343A80;--gold:#E2C27C;--gold-soft:#5A5279;--rose:#E3A2B4;
+ --side:#0F1130;--side2:#1D2055;--side-ink:#ECE9FB;--side-mut:#A9A8D6;
+ --btn:#A3AAFF;--btn-ink:#15173A;--good:#8FD0AC;--bad:#F0A39E;
+ --shadow:rgba(0,0,0,.38);--glow:#3E4398;--plank:#5E4632;--plank2:#45321F;
+ --stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23F2E2B0' fill-opacity='.16'%3E%3Ccircle cx='20' cy='30' r='1.6'/%3E%3Ccircle cx='160' cy='60' r='1.2'/%3E%3Ccircle cx='90' cy='150' r='1.4'/%3E%3Ccircle cx='200' cy='190' r='1.6'/%3E%3Cpath d='M120 20c1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8z'/%3E%3Cpath d='M40 170c1 5 2 6 7 7-5 1-6 2-7 7-1-5-2-6-7-7 5-1 6-2 7-7z'/%3E%3C/g%3E%3C/svg%3E");
+ color-scheme:dark}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font-body);min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(46vmax 34vmax at 0% 0%,var(--wash1),transparent 70%),radial-gradient(46vmax 34vmax at 100% 100%,var(--wash2),transparent 70%),var(--stars)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:12px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;line-height:1.15;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(28px,5.4vw,40px)}
+h2{font-size:clamp(22px,3.6vw,28px)}
+h3{font-size:19px}
+p{margin:0}
+.mut{color:var(--muted)}
+.small{font-size:14px}
+.eyebrow{font-size:14px;font-weight:800;letter-spacing:.01em;color:var(--gold)}
+.flourish{display:block;width:150px;height:18px;color:var(--gold);margin:8px 0 2px}
+.stack{display:flex;flex-direction:column;gap:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.spacer{flex:1}
+
+/* ---------- layout ---------- */
+.app{position:relative;z-index:1;display:flex;min-height:100vh}
+.side{width:238px;flex:none;position:sticky;top:0;height:100vh;background:var(--side);color:var(--side-ink);padding:24px 14px 18px;display:flex;flex-direction:column;gap:6px;border-radius:0 30px 30px 0;overflow:hidden;z-index:40}
+.side::after{content:"";position:absolute;left:-40px;bottom:-30px;width:260px;height:200px;pointer-events:none;opacity:.35;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 200'%3E%3Cg fill='none' stroke='%23E2C27C' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M20 190c10-60 60-90 110-80s70 60 30 70-50-40-10-60 90-10 100 30'/%3E%3Cpath d='M60 196c6-30 30-48 58-44s36 30 16 34-24-20-4-28'/%3E%3C/g%3E%3C/svg%3E") no-repeat}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px}
+.brand svg{width:34px;height:34px;color:var(--gold);flex:none}
+.brand b{font-family:var(--font-display);font-size:21px;font-weight:600;line-height:1.05;display:block}
+.brand small{display:block;font-size:12.5px;color:var(--side-mut);font-weight:700;letter-spacing:.04em}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav button{display:flex;align-items:center;gap:13px;width:100%;padding:12px 14px;border-radius:18px;border:0;background:transparent;color:var(--side-ink);font-weight:700;font-size:16.5px;cursor:pointer;text-align:left;transition:background .2s,transform .15s}
+.nav button svg{width:24px;height:24px;flex:none;color:var(--side-mut);transition:color .2s}
+.nav button:hover{background:rgba(255,255,255,.07)}
+.nav button.on{background:var(--side2);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.18)}
+.nav button.on svg{color:var(--gold)}
+.side .grow{flex:1}
+.themes{display:flex;gap:6px;padding:8px 6px 0;position:relative;z-index:1}
+.themes button{flex:1;border:0;border-radius:999px;padding:8px 0;background:rgba(255,255,255,.07);color:var(--side-mut);font-size:13px;font-weight:800;cursor:pointer}
+.themes button.on{background:var(--side-ink);color:var(--side)}
+.side .lab{font-size:13px;font-weight:800;letter-spacing:.01em;color:var(--side-mut);padding:0 10px;position:relative;z-index:1}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:16px 26px;position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.top .ttl{font-family:var(--font-display);font-weight:600;font-size:20px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:0;background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--line),0 6px 14px var(--shadow);cursor:pointer;flex:none}
+.iconbtn svg{width:22px;height:22px}
+.menu-btn{display:none}
+#view{padding:6px 26px 80px;width:100%;max-width:1020px;margin:0 auto}
+.scrim{position:fixed;inset:0;background:rgba(15,17,48,.45);z-index:35;opacity:0;pointer-events:none;transition:opacity .25s}
+@media (max-width:899px){
+ .side{position:fixed;left:0;top:0;bottom:0;height:auto;transform:translateX(-105%);transition:transform .3s cubic-bezier(.3,.7,.2,1);box-shadow:12px 0 40px rgba(0,0,0,.3)}
+ body.navopen .side{transform:none}
+ body.navopen .scrim{opacity:1;pointer-events:auto}
+ .menu-btn{display:inline-flex}
+ .top{padding:10px 16px}
+ #view{padding:4px 16px 80px}
+}
+
+/* ---------- quick pick dropdown ---------- */
+.qp{position:relative;flex:none}
+.qp-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:10px 14px 10px 16px;min-height:44px;background:var(--paper);color:var(--ink);font-weight:800;font-size:14.5px;box-shadow:0 3px 0 var(--line),0 6px 14px var(--shadow);cursor:pointer}
+.qp-btn svg{width:16px;height:16px;transition:transform .2s}
+.qp-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.qp-menu{position:absolute;right:0;top:calc(100% + 10px);width:min(310px,calc(100vw - 32px));background:var(--paper);border-radius:22px;padding:8px;box-shadow:0 18px 40px var(--shadow),0 0 0 1px var(--line);z-index:60;transform-origin:top right;animation:pop .18s ease-out}
+.qp-menu button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:10px 12px;border-radius:14px;text-align:left;cursor:pointer;font-weight:700;font-size:15px}
+.qp-menu button:hover,.qp-menu button:focus-visible{background:var(--paper2)}
+.qp-menu .dot{width:12px;height:26px;border-radius:3px;background:var(--c);flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.qp-menu small{margin-left:auto;color:var(--muted);font-weight:700}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(-4px)}}
+
+/* ---------- surfaces ---------- */
+.paper{background:var(--paper);border-radius:28px 22px 30px 20px;padding:24px;position:relative;box-shadow:0 2px 0 var(--line),0 14px 34px var(--shadow)}
+.paper::before{content:"";position:absolute;inset:9px;border:1.5px dashed var(--gold-soft);border-radius:21px 16px 23px 14px;pointer-events:none}
+.paper.swirl::after{content:"";position:absolute;bottom:12px;right:14px;width:64px;height:46px;pointer-events:none;opacity:.7;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 46'%3E%3Cg fill='none' stroke='%23C9A45A' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M62 4C40 2 28 12 30 26s16 16 20 8-6-14-14-8'/%3E%3Cpath d='M20 40c-6-2-8-8-4-12s10 0 8 4'/%3E%3C/g%3E%3Cpath d='M8 10c1 4 2 5 6 6-4 1-5 2-6 6-1-4-2-5-6-6 4-1 5-2 6-6z' fill='%23C9A45A'/%3E%3C/svg%3E") no-repeat}
+.paper>*{position:relative}
+.hint{color:var(--muted);font-size:14.5px}
+.lab{display:block;font-weight:800;font-size:14px;letter-spacing:.02em;margin:0 0 8px}
+textarea,input[type=text]{width:100%;border:2px solid var(--line);background:var(--bg);background:color-mix(in srgb,var(--paper) 60%,var(--bg));border-radius:18px;padding:12px 14px;font-size:16px;line-height:1.5;resize:vertical;transition:border-color .2s}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--indigo)}
+textarea{min-height:84px}
+
+/* ---------- buttons ---------- */
+.btn{--b:var(--btn);--bi:var(--btn-ink);appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:13px 24px;border-radius:999px;
+ font:800 15.5px/1.1 var(--font-body);letter-spacing:.01em;color:var(--bi);text-decoration:none;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--b) 82%,#fff),var(--b) 60%);
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.1),0 4px 0 color-mix(in srgb,var(--b) 62%,#000),0 9px 18px var(--shadow);
+ transition:transform .12s ease,box-shadow .12s ease,filter .2s}
+.btn:hover{filter:brightness(1.04)}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.1),0 1px 0 color-mix(in srgb,var(--b) 62%,#000),0 4px 10px var(--shadow)}
+.btn svg{width:19px;height:19px;flex:none}
+.btn.soft{--b:var(--paper2);--bi:var(--ink)}
+.btn.gold{--b:var(--gold);--bi:#2A2240}
+.btn.danger{--b:var(--bad);--bi:#fff}
+.btn.sm{min-height:40px;padding:9px 16px;font-size:14.5px}
+.btn.big{min-height:58px;padding:16px 28px;font-size:17px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{border:0;cursor:pointer;min-height:42px;padding:9px 18px;border-radius:999px;font-weight:800;font-size:15px;background:var(--paper2);color:var(--ink);box-shadow:inset 0 -2px 0 rgba(0,0,0,.06),0 3px 0 var(--line);transition:transform .12s,background .2s}
+.chip:active{transform:translateY(2px)}
+.chip.on{background:var(--indigo);color:var(--paper);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 3px 0 color-mix(in srgb,var(--indigo) 60%,#000)}
+
+/* ---------- cards ---------- */
+.cimg,.cface,.cback{display:block;width:100%;aspect-ratio:5/7;border-radius:9px;user-select:none;-webkit-user-drag:none}
+.cimg{object-fit:cover;box-shadow:0 2px 0 rgba(0,0,0,.06),0 6px 14px var(--shadow);background:var(--paper2)}
+.cface{background:linear-gradient(#FFF9EC,#F2E4C4);border:2px solid #C9A45A;color:#2E3170;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center;font-family:var(--font-display);container-type:inline-size}
+.cface b{font-size:clamp(14px,26cqw,40px);font-style:italic;font-weight:500;line-height:1}
+.cface span{font-size:clamp(10px,12cqw,18px);line-height:1.1}
+.cback{background:radial-gradient(circle at 50% 45%,#4A4FA8,#23265A);border:2px solid #C9A45A}
+
+/* ---------- bookshelf ---------- */
+.shelf{position:relative;margin:8px 0 26px}
+.shelfrow{display:flex;align-items:flex-end;justify-content:center;gap:5px;padding:36px 8px 0;perspective:1200px;perspective-origin:50% 40%;min-height:290px}
+.plank{height:20px;border-radius:6px;background:linear-gradient(var(--plank),var(--plank2));box-shadow:0 10px 22px var(--shadow),inset 0 2px 0 rgba(255,255,255,.15);position:relative;margin:0 -4px}
+.plank::after{content:"";position:absolute;left:8%;right:8%;top:100%;height:14px;background:linear-gradient(rgba(0,0,0,.12),transparent);border-radius:0 0 50% 50%}
+.bk{--t:46px;--cw:156px;--h:230px;--c:#7A7FC4;position:relative;width:var(--t);height:var(--h);flex:none;border:0;padding:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.bk:focus-visible{outline:none}
+.bk3d{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:var(--t) 50%;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.bk:hover .bk3d,.bk:focus-visible .bk3d{transform:translateY(-10px)}
+.bk:focus-visible .spine{outline:3px solid var(--gold);outline-offset:2px}
+.spine,.cover{position:absolute;top:0;height:100%;display:flex;align-items:center;overflow:hidden}
+.spine{left:0;width:var(--t);border-radius:5px 5px 3px 3px;flex-direction:column;justify-content:space-between;padding:12px 0 10px;color:#FFF8E8;
+ background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.14) 30%,rgba(255,255,255,0) 55%,rgba(0,0,0,.16)),var(--c);
+ box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),2px 0 0 rgba(0,0,0,.08)}
+.spine::before,.spine::after{content:"";position:absolute;left:0;right:0;height:4px;background:#E2C27C;opacity:.85}
+.spine::before{top:30%}.spine::after{bottom:16%}
+.spine svg{width:24px;height:24px;flex:none;color:#F6E3B0}
+.spine .st{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--font-display);font-weight:600;font-size:15.5px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:calc(var(--h) - 92px);line-height:1}
+.spine .sn{font-weight:800;font-size:13px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);flex:none}
+.cover{left:var(--t);width:var(--cw);transform-origin:0 50%;transform:rotateY(90deg);border-radius:3px 10px 10px 3px;flex-direction:column;justify-content:center;gap:10px;padding:18px 14px;text-align:center;color:#FFF8E8;
+ background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0) 14%),radial-gradient(circle at 50% 35%,rgba(255,255,255,.2),transparent 60%),var(--c)}
+.cover::before{content:"";position:absolute;inset:9px 9px 9px 14px;border:2px solid #E2C27C;border-radius:4px 8px 8px 4px;opacity:.8}
+.cover svg{width:46px;height:46px;color:#F6E3B0}
+.cover b{font-family:var(--font-display);font-size:18px;font-weight:600;line-height:1.15}
+.cover small{font-weight:800;font-size:12.5px;opacity:.85;letter-spacing:.04em}
+.bk.out{z-index:5}
+.bk.out .bk3d{transform:translate3d(0,-8px,70px) rotateY(-90deg)}
+.bk.out.lft .bk3d{transform:translate3d(calc(var(--cw) * -1),-8px,70px) rotateY(-90deg)}
+.bk.make-r{transform:translateX(calc(var(--cw) - var(--t) + 6px))}
+.bk.make-l{transform:translateX(calc((var(--cw) - var(--t) + 6px) * -1))}
+.bk.newbk .spine{background:transparent;border:2.5px dashed var(--muted);color:var(--muted);box-shadow:none}
+.bk.newbk .spine::before,.bk.newbk .spine::after{display:none}
+.bk.newbk .spine svg{color:var(--muted)}
+.bk.newbk .cover,.bk.newbk .sn{display:none}
+
+/* ---------- question page ---------- */
+.askhead{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.minicover{width:92px;height:128px;border-radius:4px 12px 12px 4px;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0) 16%),var(--c);color:#FFF8E8;display:grid;place-items:center;box-shadow:0 8px 18px var(--shadow);position:relative}
+.minicover::before{content:"";position:absolute;inset:7px 7px 7px 11px;border:1.5px solid #E2C27C;border-radius:3px 7px 7px 3px;opacity:.8}
+.minicover svg{width:40px;height:40px;color:#F6E3B0}
+.poschips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.poschips span{font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px;background:var(--paper2);color:var(--muted)}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sigbtn{display:flex;align-items:center;gap:12px;border:2px solid var(--line);background:color-mix(in srgb,var(--paper) 60%,var(--bg));border-radius:20px;padding:10px 12px;cursor:pointer;text-align:left;min-height:64px}
+.sigbtn .thumb{width:38px;flex:none}
+.sigbtn .none{width:38px;aspect-ratio:5/7;border-radius:7px;border:2px dashed var(--muted);flex:none;opacity:.6}
+.sigbtn b{display:block;font-size:13px;color:var(--muted);font-weight:800}
+.sigbtn span{font-weight:700}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.sigs,.go{grid-template-columns:1fr}.askhead{grid-template-columns:72px 1fr;gap:14px}.minicover{width:72px;height:100px}}
+
+/* ---------- reading ---------- */
+.rhead p.q{font-family:var(--font-display);font-style:italic;font-size:clamp(20px,3.4vw,26px);line-height:1.3;margin-top:6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px}
+.meta span{font-size:13px;font-weight:800;padding:4px 11px;border-radius:999px;background:var(--paper2);color:var(--muted)}
+.dealwrap{position:relative;perspective:1100px;padding:14px 0 6px}
+.dealwrap::before{content:"";position:absolute;inset:-10px -20px;pointer-events:none;opacity:var(--form,1);transition:opacity .4s;
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 85%,transparent),transparent)}
+.board{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:16px 12px;margin:0 auto}
+.board.box{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));max-width:calc(var(--cols) * 150px)}
+.board.line .spot{flex:0 1 calc((100% - (var(--n) - 1) * 12px) / var(--n));min-width:84px;max-width:150px}
+.spot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;min-width:0}
+.spot.hid{visibility:hidden}
+.c3d{position:relative;width:100%;aspect-ratio:5/7;transform-style:preserve-3d}
+.flip{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(180deg);transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+.flip.up{transform:rotateY(0)}
+.face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.face.bf{transform:rotateY(180deg)}
+.spot .pl{font-size:12.5px;font-weight:800;color:var(--gold);line-height:1.2;letter-spacing:.02em}
+.spot .pn{font-family:var(--font-display);font-weight:600;font-size:16px;line-height:1.15}
+.spot .pl,.spot .pn{transition:opacity .35s}
+.spot:has(.flip:not(.up)) .pn{opacity:0}
+.spot.sig .c3d{box-shadow:0 0 0 3px var(--gold);border-radius:10px}
+.deckpile{position:absolute;left:50%;bottom:-6px;width:74px;transform:translateX(-50%);z-index:6;pointer-events:none}
+.deckpile{height:104px}
+.deckpile span{position:absolute;left:0;bottom:0;width:74px;display:block}
+.deckpile .h1x{z-index:1}.deckpile .h2x{z-index:2}
+.dealbar{display:flex;justify-content:center;align-items:center;gap:12px;min-height:44px;margin-top:4px}
+.dealbar .mut{font-weight:700}
+.after{transition:opacity .5s,transform .5s}
+.after.wait{opacity:0;transform:translateY(10px);pointer-events:none}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.savedline{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-weight:700}
+.savedline svg{width:20px;height:20px;color:var(--good)}
+.cbc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.cbc li{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:start;padding:12px;border-radius:20px;background:color-mix(in srgb,var(--paper2) 55%,transparent)}
+.cbc .pl{font-size:12.5px;font-weight:800;color:var(--gold);letter-spacing:.02em}
+.cbc h3{font-size:18px;margin:1px 0 4px}
+.cbc .fr{font-size:14.5px;color:var(--muted);margin-top:6px}
+.pairs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pairs li{padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--paper2) 55%,transparent)}
+.pairs b{font-family:var(--font-display);font-weight:600}
+.pairs .tag{font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--paper);margin-left:6px;color:var(--muted)}
+.secttl{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.secttl svg{width:22px;height:22px;color:var(--gold);flex:none}
+
+/* ---------- cards page ---------- */
+.grid36{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 12px}
+.gcard{position:relative;border:0;background:none;padding:0;cursor:pointer;text-align:center;display:flex;flex-direction:column;gap:7px;align-items:center;transition:transform .2s}
+.gcard:hover{transform:translateY(-4px) rotate(-1deg)}
+.gcard .cap{font-weight:700;font-size:14px;line-height:1.2}
+.gcard .cap small{display:block;color:var(--muted);font-weight:800;font-size:12px}
+.gcard:disabled{cursor:not-allowed;transform:none}
+.gcard:disabled .cimg,.gcard:disabled .cface{opacity:.35;filter:grayscale(.5)}
+.gcard .ord{position:absolute;top:-8px;right:-6px;width:30px;height:30px;border-radius:50%;background:var(--indigo);color:var(--paper);font-weight:800;font-size:14px;display:grid;place-items:center;box-shadow:0 3px 8px var(--shadow);z-index:2}
+@media (max-width:560px){.grid36{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:14px 10px}}
+.pickbar{position:sticky;top:76px;z-index:20;margin-bottom:18px}
+@media (max-width:899px){.pickbar{top:66px}}
+.slots{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.slot{flex:none;width:54px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:var(--muted);text-align:center;line-height:1.15}
+.slot .emp{width:54px;aspect-ratio:5/7;border-radius:8px;border:2px dashed var(--line);display:grid;place-items:center;font-size:15px;color:var(--muted)}
+.slot.next .emp{border-color:var(--indigo);color:var(--indigo);background:var(--indigo-soft)}
+.slot .lbl{max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detail{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:start}
+.detail .big{position:sticky;top:0}
+@media (max-width:640px){.detail{grid-template-columns:1fr}.detail .big{position:static;width:min(220px,60%);margin:0 auto}}
+.dl{display:flex;flex-direction:column;gap:12px}
+.dl section{padding:14px 16px;border-radius:20px;background:color-mix(in srgb,var(--paper2) 55%,transparent)}
+.dl h3{font-size:17px;margin-bottom:6px}
+.dl ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.tagrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.tagrow span{font-size:13px;font-weight:800;padding:4px 11px;border-radius:999px;background:var(--paper2)}
+.tagrow .good{color:var(--good)}.tagrow .bad{color:var(--bad)}
+
+/* ---------- journal book ---------- */
+.tome{position:relative;perspective:1800px;margin-top:6px}
+.pages{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:560px;border-radius:12px 14px 14px 12px;background:var(--plank2);padding:10px 12px;box-shadow:0 22px 44px var(--shadow)}
+.pages::before{content:"";position:absolute;left:50%;top:10px;bottom:10px;width:30px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(0,0,0,.18) 45%,rgba(0,0,0,.24) 50%,rgba(0,0,0,.18) 55%,transparent);z-index:3;pointer-events:none}
+.page{position:relative;background:linear-gradient(90deg,var(--paper2),var(--paper) 10%);padding:28px 26px 24px;min-width:0;transform-origin:0 50%;transform-style:preserve-3d;backface-visibility:hidden}
+.page.l{border-radius:8px 2px 2px 8px;background:linear-gradient(270deg,var(--paper2),var(--paper) 10%);transform-origin:100% 50%}
+.page.r{border-radius:2px 8px 8px 2px}
+.tcover{position:absolute;inset:0;z-index:8;border-radius:6px 14px 14px 6px;transform-origin:0 50%;background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(0,0,0,0) 8%),radial-gradient(circle at 50% 40%,rgba(255,255,255,.18),transparent 60%),var(--c);display:grid;place-items:center;color:#FFF8E8;text-align:center;backface-visibility:hidden;box-shadow:0 20px 40px var(--shadow)}
+.tcover::before{content:"";position:absolute;inset:16px 16px 16px 24px;border:2px solid #E2C27C;border-radius:4px 10px 10px 4px;opacity:.8}
+.tcover b{font-family:var(--font-display);font-size:clamp(26px,5vw,40px);font-weight:600;display:block;padding:0 30px}
+.tcover svg{width:60px;height:60px;color:#F6E3B0;margin-bottom:10px}
+.tcover.opening{animation:coverOpen 1s cubic-bezier(.45,.05,.25,1) forwards}
+@keyframes coverOpen{to{transform:rotateY(-165deg)}}
+.contents{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.contents button{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:16px;padding:10px 12px;cursor:pointer;border-bottom:1.5px dotted var(--line)}
+.contents button:hover{background:var(--paper2)}
+.contents button.on{background:var(--indigo-soft)}
+.contents .d{font-size:12.5px;font-weight:800;color:var(--gold);letter-spacing:.02em}
+.contents .qq{display:block;font-family:var(--font-display);font-size:17px;line-height:1.25;margin-top:2px}
+.contents .cc{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.thumbs figure{margin:0;width:56px;text-align:center}
+.thumbs figcaption{font-size:11px;font-weight:800;color:var(--muted);line-height:1.15;margin-top:4px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.notes{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.notes li{padding:10px 14px;border-radius:16px;background:color-mix(in srgb,var(--paper2) 60%,transparent);border-left:4px solid var(--gold-soft)}
+.notes time{display:block;font-size:12.5px;font-weight:800;color:var(--gold)}
+.notes p{white-space:pre-wrap}
+.pnav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.only-sm{display:none}
+@media (max-width:1099px){.only-sm{display:inline-flex}}
+@media (max-width:1099px){
+ .pages{grid-template-columns:1fr;padding:8px}
+ .pages::before{display:none}
+ .page.l.hidesm,.page.r.hidesm{display:none}
+ .page.l,.page.r{border-radius:6px 10px 10px 6px;background:linear-gradient(90deg,var(--paper2),var(--paper) 8%)}
+ .page{padding:24px 18px 20px}
+ .pages{min-height:0}
+}
+
+/* ---------- sheet (modal) and toast ---------- */
+.sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,17,48,.5)}
+.sheet .box{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--paper);border-radius:28px;padding:24px;box-shadow:0 30px 60px rgba(0,0,0,.35);animation:pop .2s ease-out;position:relative}
+.sheet .box.wide{width:min(860px,100%)}
+.sheet .x{position:absolute;top:14px;right:14px;z-index:2}
+.sheet h2{padding-right:52px;margin-bottom:6px}
+.booklist{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.booklist button{display:flex;align-items:center;gap:12px;border:0;background:var(--paper2);border-radius:18px;padding:12px 14px;cursor:pointer;text-align:left;font-weight:700;font-size:16px}
+.booklist button:hover{filter:brightness(.97)}
+.booklist .sw{width:12px;height:30px;border-radius:3px;background:var(--c);flex:none}
+.booklist small{margin-left:auto;color:var(--muted);font-weight:800}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;background:var(--side);color:var(--side-ink);padding:12px 20px;border-radius:999px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:calc(100vw - 32px);text-align:center;animation:pop .2s ease-out}
+.empty{text-align:center;padding:30px 10px}
+.empty svg{width:70px;height:70px;color:var(--gold);margin-bottom:10px}
+
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="side" id="side" aria-label="Main menu">
+  <div class="brand">
+   <svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M22 5a12 12 0 1 0 7 21A10 10 0 0 1 22 5z" fill="currentColor" fill-opacity=".25"/><path d="M8 6c.6 2.6 1.4 3.4 4 4-2.6.6-3.4 1.4-4 4-.6-2.6-1.4-3.4-4-4 2.6-.6 3.4-1.4 4-4z" fill="currentColor" stroke="none"/></svg>
+   <div><b>Lenormand</b><small>on the go</small></div>
+  </div>
+  <nav class="nav" id="nav"></nav>
+  <div class="grow"></div>
+  <span class="lab">Appearance</span>
+  <div class="themes" id="themes"></div>
+ </aside>
+ <div class="scrim" id="scrim"></div>
+ <div class="main">
+  <header class="top">
+   <button type="button" class="iconbtn menu-btn" id="menuBtn" aria-label="Open the menu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h11M4 17h16"/></svg></button>
+   <div class="ttl" id="ttl"></div>
+   <div class="qp" id="qp"></div>
+  </header>
+  <main id="view" tabindex="-1"></main>
+ </div>
+</div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="box" id="sheetBox"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+const norm=s=>String(s).replace(/[œŒ]/g,'oe').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const firstSent=s=>{const m=String(s).match(/^(.*?[.!?])(?:\s+[A-Z("]|$)/);return m?m[1]:String(s)};
+const sent=s=>/[.!?"]$/.test(s)?s:s+'.';
+const lead=s=>sent(firstSent(s));
+const phrases=s=>String(s).split(/,\s*(?:or\s+)?|\s+or\s+/).map(x=>x.trim()).filter(Boolean);
+const shortPh=(s,n)=>phrases(s).slice(0,n||2).join(' or ');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const mem={};
+function sget(k,d){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){} return mem[k]!==undefined?mem[k]:d}
+function sset(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function hash(s){let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)}
+
+/*GEN-START*/
+/* ---------- card knowledge base ----------
+   Generated from meanings.md by tools/build.py. Edit meanings.md and rerun the build, not this block. */
+const DATA=[{"n":1,"name":"Rider","fr":"Le Cavalier","inset":"9 of Hearts","kw":"news, arrival, visitor, movement, speed, a young man","core":"Something is coming toward you. News, a visit, a message, or an event arrives soon. Brings things into motion and speeds up whatever it touches.","love":"A new admirer, someone arriving in your love life, or news from a partner. Next to the Heart, a romantic proposal or a person showing interest. A good card for first contact, less telling about depth.","money":"Incoming payment or financial news. Quick money movement, both in and out.","work":"A job offer, a reply after an interview, a new colleague, or fast-moving work. Good for sales, delivery, and anything that relies on speed.","personal":"Energy, impulse, wanting to get going. You feel restless and ready to act.","health":"Legs, feet, mobility. Fast recovery when the surrounding cards are good.","nature":"Positive. Takes on the tone of the card it brings in.","person":"A young man, an athletic or active man, a messenger, a visitor.","incombo":"As subject it delivers the next card. As descriptor it adds speed or \"new arrival.\"","frNote":null,"natureWord":"Positive"},{"n":2,"name":"Clover","fr":"Le Trèfle","inset":"6 of Diamonds","kw":"small luck, chance, opportunity, light joy, short duration","core":"A lucky break, usually small and short-lived. Take the opportunity while it's there. Softens nearby negative cards.","love":"A light, fun connection or a lucky meeting. Flirting more than commitment. With Ring or Anchor, the luck turns into something lasting.","money":"Small wins, lucky finds, a bit of extra money, gambling luck that doesn't last.","work":"A short-term opportunity, a gig, a lucky timing break. Next to Fox, a chance at work.","personal":"Optimism, lightness, things feeling easier for a while.","health":"Mild issues that pass quickly. Good card for recovery.","nature":"Positive, brief.","person":"Someone easygoing, playful, or lucky.","incombo":"As subject, a chance involving the next card. As descriptor, makes the card smaller, lighter, or luckier.","frNote":null,"natureWord":"Positive"},{"n":3,"name":"Ship","fr":"Le Navire","inset":"10 of Spades","kw":"travel, distance, journey abroad, trade, departure, longing","core":"Movement over distance. Travel, foreign places, imports and exports, leaving. Also a pull toward something far away.","love":"Long-distance relationship, a partner from another country, or someone drifting away. Can show longing for a person who is not close.","money":"Trade, international business, inheritance (traditional reading), money from abroad.","work":"Work travel, remote or overseas jobs, logistics, transport, import/export.","personal":"Desire for change, curiosity, wanting to explore. Can show restlessness or escapism.","health":"Nausea, dizziness, circulation. Traveling for treatment.","nature":"Neutral, positive for change and travel.","person":"A traveler, a foreigner, someone who lives far away.","incombo":"As subject, a trip toward the next card. As descriptor, makes the card foreign, distant, or moving.","frNote":null,"natureWord":"Neutral"},{"n":4,"name":"House","fr":"La Maison","inset":"King of Hearts","kw":"home, family, security, property, privacy, the familiar","core":"The home and what is stable and personal. Family life, safety, real estate, your private space.","love":"A settled relationship, living together, building a home with someone. A partner who is a homebody or family-oriented.","money":"Property, rent, mortgage, household budget. Stable finances.","work":"A family business, working from home, real estate, a stable workplace.","personal":"Feeling safe, needing comfort, being rooted. Can show staying in your comfort zone.","health":"The body as a whole, general constitution. Good health when surrounded by good cards.","nature":"Positive.","person":"A family man, a landlord, a reliable older man, the head of household.","incombo":"As subject, the home affected by the next card. As descriptor, makes things private, domestic, or family-related.","frNote":null,"natureWord":"Positive"},{"n":5,"name":"Tree","fr":"L'Arbre","inset":"7 of Hearts","kw":"health, growth, roots, stability, slow time, ancestry","core":"The main health card. Also slow, steady growth and long-term development. Things take time under this card.","love":"A deep-rooted relationship that grows slowly. A long bond, sometimes a family tie or a connection that feels fated.","money":"Slow-growing investments, long-term savings. Patience required.","work":"Gradual career growth, healthcare or environmental fields, a long-term position.","personal":"Spiritual growth, connection to family roots and ancestors, inner stability.","health":"Health in general. The cards around it show the state of health. Next to Coffin, Cross, or Scythe, take health seriously.","nature":"Neutral, takes on surrounding cards.","person":"A healer, a calm and grounded person, an elder.","incombo":"As subject, health or growth shaped by the next card. As descriptor, makes something long-term or slow.","frNote":null,"natureWord":"Neutral"},{"n":6,"name":"Clouds","fr":"Les Nuages","inset":"King of Clubs","kw":"confusion, doubt, uncertainty, unclear situation, mood swings","core":"A temporary unclear period. You don't have all the facts. Traditionally the light side of the card points to things clearing, the dark side to trouble getting worse.","love":"Mixed signals, doubt about feelings, arguments that leave things foggy. A partner whose intentions are unclear.","money":"Unstable finances, unclear deals, don't sign until things clear up.","work":"Confusing instructions, an uncertain position, chaos at work.","personal":"Overthinking, mental fog, low mood, indecision.","health":"Breathing, lungs, headaches, mental fatigue, unclear diagnosis.","nature":"Negative, temporary.","person":"A moody or unpredictable man, someone unreliable.","incombo":"As subject, confusion about the next card. As descriptor, makes something unclear or troubled.","frNote":null,"natureWord":"Negative"},{"n":7,"name":"Snake","fr":"Le Serpent","inset":"Queen of Clubs","kw":"complication, detour, rival, betrayal, desire, wisdom","core":"Things get complicated or take the long way around. Traditionally a woman who causes trouble or a rival. Also attraction and cleverness.","love":"A rival, a third person, jealousy, temptation. Strong attraction that brings complications.","money":"Complicated finances, deals with hidden conditions, a winding path to money.","work":"Office politics, a manipulative colleague, a complicated project.","personal":"Desire, intelligence, strategy. Can also show self-deception.","health":"Intestines, digestion, complications, a long recovery path.","nature":"Negative.","person":"A clever or manipulative woman, a rival, an older woman with experience.","incombo":"As subject, complications with the next card. As descriptor, adds twists, deception, or delay.","frNote":null,"natureWord":"Negative"},{"n":8,"name":"Coffin","fr":"Le Cercueil","inset":"9 of Diamonds","kw":"ending, illness, loss, closure, transformation, a box","core":"Something ends. Traditionally also illness. Read it as a real ending, not a soft \"new beginning\" by default. A new start only shows if the next cards show it.","love":"A relationship ending, feelings dying out, grieving a connection.","money":"Financial loss, a closed account, debt, ending an income source.","work":"Job loss, a project shut down, burnout, the end of a role.","personal":"Exhaustion, sadness, letting go. Sometimes a needed clearing out.","health":"Illness, weakness. Next to Tree or Cross, take it seriously and get checked.","nature":"Negative.","person":"Someone ill, grieving, or emotionally shut down.","incombo":"As subject, an ending that affects the next card. As descriptor, ends or weakens the card.","frNote":null,"natureWord":"Negative"},{"n":9,"name":"Bouquet","fr":"Le Bouquet","inset":"Queen of Spades","kw":"gift, pleasure, invitation, appreciation, beauty, charm","core":"Something pleasant and appreciated. A gift, a compliment, an invitation, a happy surprise. Makes surrounding cards nicer.","love":"Romance, flowers, being admired, a sweet gesture. A charming partner.","money":"A gift of money, a bonus, an easy gain.","work":"Praise, recognition from a boss, a pleasant work environment, beauty or event industries.","personal":"Happiness, feeling attractive, enjoying life.","health":"Good recovery, feeling well. Beauty treatments.","nature":"Positive.","person":"A charming, kind, or attractive woman.","incombo":"As subject, a gift or pleasure tied to the next card. As descriptor, makes the card pleasant or appreciated.","frNote":null,"natureWord":"Positive"},{"n":10,"name":"Scythe","fr":"La Faux","inset":"Jack of Diamonds","kw":"sudden cut, danger, accident, quick decision, separation, harvest","core":"Something happens suddenly and cuts. A quick decision, a sharp break, or a warning of danger. Reads as a warning to be careful.","love":"A sudden breakup or cutting someone off. Sharp words that hurt.","money":"Sudden expenses, cuts to income, losses that come fast.","work":"Layoffs, budget cuts, an abrupt decision from above.","personal":"Decisiveness, cutting ties, ending something quickly.","health":"Accidents, injuries, surgery, cuts. Be careful with sharp objects and driving.","nature":"Negative.","person":"Someone harsh, impulsive, or sharp-tongued. A surgeon in the right context.","incombo":"As subject, a sudden cut to the next card. As descriptor, makes something sudden or dangerous.","frNote":null,"natureWord":"Negative"},{"n":11,"name":"Whip","fr":"Les Verges","inset":"Jack of Clubs","kw":"conflict, argument, repetition, discipline, passion, sexuality","core":"Arguments, friction, and things that repeat. Also physical activity and effort.","love":"Fights, the same argument over and over, a heated relationship. Also strong physical attraction and sex.","money":"Disputes over money, repeated payments, financial back-and-forth.","work":"Conflict with coworkers, criticism, repetitive or physically demanding work.","personal":"Self-criticism, guilt, restlessness. Also discipline and training.","health":"Inflammation, muscle strain, recurring problems, exercise.","nature":"Negative.","person":"An argumentative or aggressive person, an athlete.","incombo":"As subject, conflict about the next card. As descriptor, adds repetition or heat.","frNote":"In the French model, the Whip is also the passion and sex card. German readers lean on Lilies for sex.","natureWord":"Negative"},{"n":12,"name":"Birds","fr":"Les Oiseaux","inset":"7 of Diamonds","kw":"talk, conversation, phone calls, nerves, gossip, a couple","core":"Communication, often a lot of it. Phone calls, chatting, gossip. Also nervous energy and worry. Traditionally two birds can show a couple or a pair.","love":"Talking with a partner, texting, a couple. Can also show nerves or worry about a relationship.","money":"Negotiations, talking about money, small worries over finances.","work":"Meetings, calls, interviews, communication jobs.","personal":"Anxiety, chatter in your head, restlessness.","health":"Nervous system, stress, throat.","nature":"Neutral, leans on surrounding cards.","person":"A talkative person, a gossip, an older couple.","incombo":"As subject, talk about the next card. As descriptor, makes something verbal or nervous.","frNote":null,"natureWord":"Neutral"},{"n":13,"name":"Child","fr":"L'Enfant","inset":"Jack of Spades","kw":"new beginning, small, child, innocence, naivety, trust","core":"A new start, something small or young. Can be an actual child. Also openness and naivety.","love":"A new relationship in early stages, playful love, a younger partner. Next to Stork, possibly pregnancy.","money":"A small amount, a new account, a beginner's investment.","work":"A new job, an internship, a new project, working with kids.","personal":"Fresh energy, curiosity, learning. Can warn of being too trusting.","health":"Children's health, early stages of an issue, recovery.","nature":"Positive.","person":"A child, a young person, someone innocent or inexperienced.","incombo":"As subject, a new start in the next card. As descriptor, makes something small or new.","frNote":null,"natureWord":"Positive"},{"n":14,"name":"Fox","fr":"Le Renard","inset":"9 of Clubs","kw":"cunning, deceit, trickery, strategy, self-interest, work","core":"Watch out. Someone is being sneaky, or something is not what it looks like. Also cleverness used to survive.","love":"A partner with hidden motives, lies, cheating. Be careful who you trust.","money":"Scams, fraud, bad deals. Double-check financial offers.","work":"Your job. Also office scheming or a coworker who is not trustworthy.","personal":"Street smarts, self-protection, strategy. Can show you being sneaky.","health":"Misdiagnosis, hidden problems, a second opinion is worth it.","nature":"Negative, except when it reads as work.","person":"A sly person, a liar, a strategist.","incombo":"As subject, deception in the next card. As descriptor, makes something false or tricky.","frNote":"In the French model, the Fox is the work card (everyday job, daily employment). German readers use Anchor for work, Dutch/Belgian readers use Moon.","natureWord":"Negative"},{"n":15,"name":"Bear","fr":"L'Ours","inset":"10 of Clubs","kw":"power, strength, protection, authority, finances, jealousy","core":"Strength and power. A boss, a protector, someone strong. Also wealth and money management. Can show jealousy or envy around you.","love":"A protective or possessive partner. Jealousy. A strong maternal or paternal figure.","money":"Your finances, savings, money you hold. Large money matters. Strong financial position.","work":"The boss, a manager, a position of power. Finance or management roles.","personal":"Inner strength, feeling powerful, self-protection. Can show overeating or excess.","health":"Weight, diet, digestion, appetite.","nature":"Neutral, protective or jealous depending on cards.","person":"A boss, a mother figure, a strong or heavy person.","incombo":"As subject, power over the next card. As descriptor, makes something large or powerful.","frNote":null,"natureWord":"Neutral"},{"n":16,"name":"Star","fr":"L'Étoile","inset":"6 of Hearts","kw":"hope, guidance, success, clarity, wishes, spirituality","core":"Things go your way. Plans come together, hopes are fulfilled. Clear direction.","love":"Hope in love, an idealized partner, a relationship heading in a good direction.","money":"Financial luck, things lining up, a goal being reached.","work":"Career success, recognition, tech or astronomy fields, online work.","personal":"Inspiration, faith, spiritual connection, knowing where you're going.","health":"Recovery, good outcomes, nervous system.","nature":"Positive.","person":"An inspiring person, a celebrity, a spiritual guide.","incombo":"As subject, success in the next card. As descriptor, makes something successful or clear.","frNote":null,"natureWord":"Positive"},{"n":17,"name":"Stork","fr":"La Cigogne","inset":"Queen of Hearts","kw":"change, move, improvement, return, pregnancy","core":"Change, usually for the better. A move, a shift, a return to something. Things improve.","love":"A relationship changing, getting more serious, moving in together. Next to Child, pregnancy.","money":"Improvement in finances, a change of financial situation.","work":"A job change, promotion, relocation for work.","personal":"Personal growth, upgrading your life.","health":"Recovery, change in condition. Pregnancy and birth.","nature":"Positive.","person":"A woman bringing change, someone moving.","incombo":"As subject, change in the next card. As descriptor, makes something changing or improved.","frNote":null,"natureWord":"Positive"},{"n":18,"name":"Dog","fr":"Le Chien","inset":"10 of Hearts","kw":"loyalty, friend, trust, support, faithfulness","core":"A loyal friend or ally. Someone you can count on. Faithfulness.","love":"A loyal partner, friendship turning into love, faithfulness.","money":"Support from friends, a reliable financial advisor.","work":"A loyal coworker, a supportive team, an assistant.","personal":"Being loyal to yourself and others. Feeling supported.","health":"A good doctor, care from friends, recovery with support.","nature":"Positive.","person":"A close friend, a loyal person, a helper.","incombo":"As subject, a friend involved in the next card. As descriptor, makes something loyal or trustworthy.","frNote":null,"natureWord":"Positive"},{"n":19,"name":"Tower","fr":"La Tour","inset":"6 of Spades","kw":"institution, authority, government, solitude, ambition, long life","core":"Official institutions and structures. Government, schools, hospitals, big companies. Also distance from others and solitude.","love":"Emotional distance, a partner who is closed off, being single by choice.","money":"Banks, taxes, official finances, institutional money.","work":"Big corporations, government jobs, universities, a high position.","personal":"Independence, ambition, isolation, setting boundaries.","health":"Hospitals, spine, long life traditionally.","nature":"Neutral.","person":"An official, an authority figure, a loner.","incombo":"As subject, an institution handling the next card. As descriptor, makes something official or isolated.","frNote":null,"natureWord":"Neutral"},{"n":20,"name":"Garden","fr":"Le Jardin","inset":"8 of Spades","kw":"public, social life, events, community, networking","core":"The public sphere. Parties, events, social gatherings, groups. Things become visible.","love":"Meeting someone at an event, going public with a relationship, online dating.","money":"Public funding, crowdfunding, money from social contacts.","work":"Networking, public-facing roles, events, social media.","personal":"Social life, wanting to be seen, community connections.","health":"Fresh air, outdoor activity, recovery in nature.","nature":"Neutral.","person":"A social person, a group, the public.","incombo":"As subject, a gathering about the next card. As descriptor, makes something public or social.","frNote":null,"natureWord":"Neutral"},{"n":21,"name":"Mountain","fr":"La Montagne","inset":"8 of Clubs","kw":"obstacle, delay, blockage, challenge, enemy","core":"Something is in the way. Delays, blocks, difficulty. Traditionally can also show an enemy or opposition.","love":"Obstacles in a relationship, emotional distance, difficulty connecting.","money":"Financial blocks, delays in payment, debt that is hard to clear.","work":"Obstacles at work, a stalled project, a hard challenge.","personal":"Feeling stuck, frustration, needing endurance.","health":"Blockages, chronic issues, slow recovery.","nature":"Negative.","person":"An enemy, an obstinate person.","incombo":"As subject, blocks the next card. As descriptor, makes something difficult or delayed.","frNote":null,"natureWord":"Negative"},{"n":22,"name":"Crossroads","fr":"Les Chemins","inset":"Queen of Diamonds","kw":"choice, options, decisions, separation, paths","core":"A decision point. Multiple options, needing to choose. Can also show going separate ways.","love":"Choosing between people, a relationship at a turning point, separation.","money":"Multiple financial options, deciding where to put money.","work":"Choosing between jobs, career options, a change in direction.","personal":"Indecision, freedom of choice, figuring out what you want.","health":"Choosing between treatments, seeking options.","nature":"Neutral.","person":"An indecisive person, someone with options.","incombo":"As subject, a choice about the next card. As descriptor, gives the card options or separation.","frNote":null,"natureWord":"Neutral"},{"n":23,"name":"Mice","fr":"Les Souris","inset":"7 of Clubs","kw":"loss, theft, worry, erosion, decline","core":"Something is being eaten away. Loss, theft, worry, stress. Things slowly decrease.","love":"Worry in a relationship, a partner slowly drifting, trust eroding.","money":"Money disappearing, theft, small expenses adding up.","work":"Job stress, losing ground, workplace theft.","personal":"Anxiety, stress, feeling drained.","health":"Nerves, illness that wears you down, infection.","nature":"Negative.","person":"A thief, a worried person.","incombo":"As subject, loss of the next card. As descriptor, makes something reduced or stolen.","frNote":null,"natureWord":"Negative"},{"n":24,"name":"Heart","fr":"Le Cœur","inset":"Jack of Hearts","kw":"love, affection, kindness, emotion, passion, generosity","core":"Love and feelings. Warmth, caring, affection. Things done out of love.","love":"Real love, romantic feelings, a loving relationship.","money":"Generosity, giving money, charity.","work":"Work you love, caring professions, nonprofits.","personal":"Emotional openness, self-love, kindness.","health":"Heart, circulation.","nature":"Positive.","person":"A loving person, a romantic.","incombo":"As subject, love for the next card. As descriptor, makes something loving or emotional.","frNote":null,"natureWord":"Positive"},{"n":25,"name":"Ring","fr":"La Bague","inset":"Ace of Clubs","kw":"commitment, contract, marriage, cycle, partnership","core":"Commitment and agreements. Contracts, marriage, promises. Something binding.","love":"Engagement, marriage, a committed relationship.","money":"Contracts, loans, financial agreements.","work":"A work contract, a partnership, a binding agreement.","personal":"Commitment to yourself or a cause, routines.","health":"Chronic conditions (cycles), a commitment to treatment.","nature":"Positive.","person":"A spouse, a business partner.","incombo":"As subject, a commitment involving the next card. As descriptor, makes something binding.","frNote":null,"natureWord":"Positive"},{"n":26,"name":"Book","fr":"Le Livre","inset":"10 of Diamonds","kw":"secret, knowledge, study, unknown, hidden information","core":"Something hidden or not yet known. Secrets, learning, research.","love":"A secret relationship, hidden feelings, not knowing where things stand.","money":"Hidden financial information, accounting, research.","work":"Study, education, research, keeping things confidential.","personal":"Learning, self-discovery, keeping secrets.","health":"An unknown condition, needing tests.","nature":"Neutral.","person":"A student, a researcher, a secretive person.","incombo":"As subject, a secret about the next card. As descriptor, makes something hidden or studied.","frNote":null,"natureWord":"Neutral"},{"n":27,"name":"Letter","fr":"La Lettre","inset":"7 of Spades","kw":"message, document, written news, communication","core":"Written communication. Letters, emails, documents, messages.","love":"A love letter, a text, written news from a partner.","money":"Bills, financial documents, written offers.","work":"Emails, applications, contracts, paperwork.","personal":"Writing, journaling, expression.","health":"Test results, medical documents.","nature":"Neutral.","person":"A writer, a messenger.","incombo":"As subject, a message about the next card. As descriptor, makes something written.","frNote":null,"natureWord":"Neutral"},{"n":28,"name":"Man","fr":"Le Monsieur","inset":"Ace of Hearts","kw":"male querent, main man, partner, masculine energy","core":"The significator. If the querent is a man, this card is him. If the querent is a woman, this is the main man in her life (partner, love interest, or the man the question is about).","love":"The partner or love interest. The cards touching him describe him and what he's doing. The direction he faces (in decks with a facing figure) shows his attention.","money":"His finances, or money involving him.","work":"A male colleague, boss, or business partner.","personal":"The querent's situation (for male querents).","health":"His health.","nature":"Neutral, defined by surrounding cards.","person":"The querent or the main man.","incombo":"Always check where he sits first. Cards next to him describe him and his situation.","frNote":null,"natureWord":"Neutral"},{"n":29,"name":"Woman","fr":"La Dame","inset":"Ace of Spades","kw":"female querent, main woman, partner, feminine energy","core":"The significator. If the querent is a woman, this card is her. If the querent is a man, this is the main woman in his life.","love":"The partner or love interest. The cards touching her describe her and what she's doing.","money":"Her finances, or money involving her.","work":"A female colleague, boss, or business partner.","personal":"The querent's situation (for female querents). Check this card first in any reading.","health":"Her health.","nature":"Neutral, defined by surrounding cards.","person":"The querent or the main woman.","incombo":"Always check where she sits first. Cards next to her describe her and her situation.","frNote":null,"natureWord":"Neutral"},{"n":30,"name":"Lilies","fr":"Les Lys","inset":"King of Spades","kw":"peace, family, maturity, virtue, harmony, older man","core":"Calm, harmony, and maturity. Family peace, moral values, wisdom with age. Traditionally an older man.","love":"A mature, calm relationship. Family values in love, a long-term peaceful partnership.","money":"Pensions, retirement, stable long-term finances.","work":"Seniority, an older boss, a peaceful work setting.","personal":"Inner peace, ethics, patience, wisdom.","health":"Aging, hormones, the need for rest.","nature":"Positive.","person":"An older man, a grandfather, a mature and wise person.","incombo":"As subject, peace or family involving the next card. As descriptor, makes something calm, mature, or honest.","frNote":"German readers often read Lilies as the main sex card. In the French model, Lilies lean toward family, virtue, and peace, with sexuality being the Whip's job.","natureWord":"Positive"},{"n":31,"name":"Sun","fr":"Le Soleil","inset":"Ace of Diamonds","kw":"success, energy, victory, happiness, warmth, clarity","core":"The strongest positive card. Success, warmth, energy, things working out. Lights up the cards around it.","love":"A happy relationship, warm feelings, love going well.","money":"Financial success, prosperity.","work":"Career success, recognition, winning.","personal":"Confidence, joy, high energy.","health":"Vitality, strong health, recovery.","nature":"Positive.","person":"A confident, warm, successful person.","incombo":"As subject, success in the next card. As descriptor, makes something successful or bright.","frNote":null,"natureWord":"Positive"},{"n":32,"name":"Moon","fr":"La Lune","inset":"8 of Hearts","kw":"recognition, honors, reputation, emotions, intuition, evening","core":"Recognition and reputation. Being seen and honored for something. Also the emotional side of things.","love":"Deep feelings, romance, emotional connection. Also being admired.","money":"Money from recognition, creative income.","work":"Fame, awards, recognition at work, creative careers.","personal":"Emotional sensitivity, intuition, mood.","health":"Hormones, emotional health, sleep.","nature":"Positive.","person":"An artist, an emotional person, someone well-known.","incombo":"As subject, recognition for the next card. As descriptor, makes something emotional or honored.","frNote":"Read the Moon as recognition and honors. Don't borrow the tarot Moon's illusion or deception. Dutch/Belgian readers often use the Moon as the work card.","natureWord":"Positive"},{"n":33,"name":"Key","fr":"La Clé","inset":"8 of Diamonds","kw":"solution, certainty, opening, importance, success","core":"The answer or solution. Certainty, something important. Doors open. Often read as \"yes\" or \"this will happen.\"","love":"A solution in love, a relationship that's meant to be, emotional clarity.","money":"Financial solutions, a key deal, money issues resolved.","work":"A breakthrough, the answer to a work problem, an important role.","personal":"Clarity, insight, knowing what to do.","health":"The right treatment, recovery, a diagnosis that helps.","nature":"Positive.","person":"An important person, someone with answers.","incombo":"As subject, opens the next card. As descriptor, makes something certain or important.","frNote":null,"natureWord":"Positive"},{"n":34,"name":"Fish","fr":"Les Poissons","inset":"King of Diamonds","kw":"money, business, abundance, trade, independence, flow","core":"The main money card. Wealth, business, income, abundance. Also independence and freedom.","love":"A generous partner, a relationship with a money side, independence in love.","money":"Income, wealth, business profits.","work":"Business, entrepreneurship, sales, finance.","personal":"Freedom, independence, going with the flow.","health":"Kidneys, bladder, fluids. Also alcohol.","nature":"Positive.","person":"A business person, a wealthy man.","incombo":"As subject, money involved with the next card. As descriptor, makes something about money or business.","frNote":"Fish is the money card across French, German, and Dutch readers.","natureWord":"Positive"},{"n":35,"name":"Anchor","fr":"L'Ancre","inset":"9 of Spades","kw":"stability, security, endurance, long-term, arrival","core":"Stability and staying power. Something that holds firm and lasts. Reaching a goal and settling.","love":"A stable relationship, commitment that lasts.","money":"Long-term financial security, stable income.","work":"A secure position, staying in a job.","personal":"Groundedness, endurance, sticking with things. Can also show being stuck.","health":"Stability, chronic conditions in some contexts.","nature":"Positive.","person":"A stable, reliable person.","incombo":"As subject, stability in the next card. As descriptor, makes something lasting.","frNote":"In the French model, the Anchor is stability and security. German readers use the Anchor as the main work card.","natureWord":"Positive"},{"n":36,"name":"Cross","fr":"La Croix","inset":"6 of Clubs","kw":"burden, fate, hardship, faith, duty, suffering","core":"A burden that has to be carried. Hardship, suffering, duty. Traditionally also fate, faith, and religion.","love":"A difficult relationship, emotional pain, a heavy commitment.","money":"Financial burden, debt, money troubles.","work":"A hard job, a heavy responsibility, difficult duties.","personal":"Suffering, duty, spiritual growth through difficulty.","health":"Pain, chronic illness, back problems.","nature":"Negative.","person":"A religious person, someone burdened.","incombo":"As subject, a burden involving the next card. As descriptor, makes something heavy or fated.","frNote":null,"natureWord":"Negative"}];
+const PAIRS={"1-27":{"t":"Written news arrives soon.","a":"Rider","b":"Letter"},"1-8":{"t":"News of an ending or of illness.","a":"Rider","b":"Coffin"},"2-34":{"t":"Small money gain.","a":"Clover","b":"Fish"},"2-21":{"t":"A block clears with some luck.","a":"Mountain","b":"Clover"},"3-4":{"t":"Moving to a new home, a home abroad.","a":"Ship","b":"House"},"3-34":{"t":"International business or money from abroad.","a":"Ship","b":"Fish"},"4-23":{"t":"Losses or damage at home, household money draining.","a":"House","b":"Mice"},"4-17":{"t":"A move or renovation, or moving homes.","a":"House","b":"Stork"},"5-8":{"t":"Illness.","a":"Tree","b":"Coffin"},"5-31":{"t":"Strong health, vitality.","a":"Tree","b":"Sun"},"6-27":{"t":"A confusing message, unclear paperwork.","a":"Clouds","b":"Letter"},"6-31":{"t":"The confusion lifts.","a":"Clouds","b":"Sun"},"7-25":{"t":"A complicated commitment, an unfaithful partner.","a":"Snake","b":"Ring"},"7-26":{"t":"A hidden scheme.","a":"Snake","b":"Book"},"8-17":{"t":"An ending that leads to a change.","a":"Coffin","b":"Stork"},"8-24":{"t":"Love ends, or heartbreak.","a":"Heart","b":"Coffin"},"9-20":{"t":"An invitation to an event or party.","a":"Bouquet","b":"Garden"},"9-27":{"t":"A thank-you note, a nice message.","a":"Bouquet","b":"Letter"},"10-25":{"t":"A broken contract or engagement.","a":"Scythe","b":"Ring"},"5-10":{"t":"Surgery or a health emergency.","a":"Scythe","b":"Tree"},"11-12":{"t":"Arguments and heated talk.","a":"Whip","b":"Birds"},"11-24":{"t":"Passionate love, or arguing in love.","a":"Whip","b":"Heart"},"12-14":{"t":"Lies or gossip at work.","a":"Birds","b":"Fox"},"12-25":{"t":"Talking about commitment.","a":"Birds","b":"Ring"},"4-13":{"t":"A new home, or a child in the home.","a":"Child","b":"House"},"13-34":{"t":"A small amount of money.","a":"Child","b":"Fish"},"14-25":{"t":"A false commitment, or a work contract (French model).","a":"Fox","b":"Ring"},"14-31":{"t":"Success at work (French model).","a":"Fox","b":"Sun"},"15-34":{"t":"Wealth, large money.","a":"Bear","b":"Fish"},"7-15":{"t":"Jealousy, an envious rival.","a":"Bear","b":"Snake"},"13-16":{"t":"A hopeful new beginning.","a":"Star","b":"Child"},"14-16":{"t":"Success at work (French model).","a":"Star","b":"Fox"},"17-24":{"t":"Love changes, feelings deepen.","a":"Stork","b":"Heart"},"14-18":{"t":"A false friend, a friend at work.","a":"Dog","b":"Fox"},"18-24":{"t":"Loyal love.","a":"Dog","b":"Heart"},"19-27":{"t":"Official paperwork.","a":"Tower","b":"Letter"},"19-24":{"t":"Emotional distance in love.","a":"Tower","b":"Heart"},"20-24":{"t":"Meeting love at an event.","a":"Garden","b":"Heart"},"20-26":{"t":"A secret goes public.","a":"Garden","b":"Book"},"21-33":{"t":"The obstacle is overcome.","a":"Mountain","b":"Key"},"21-25":{"t":"A blocked commitment.","a":"Mountain","b":"Ring"},"22-24":{"t":"Choosing in love.","a":"Crossroads","b":"Heart"},"14-22":{"t":"Choosing between jobs (French model).","a":"Crossroads","b":"Fox"},"23-34":{"t":"Money loss.","a":"Mice","b":"Fish"},"23-24":{"t":"Love wearing thin.","a":"Mice","b":"Heart"},"24-25":{"t":"Committed love.","a":"Heart","b":"Ring"},"25-33":{"t":"A secure commitment.","a":"Ring","b":"Key"},"24-26":{"t":"A secret love.","a":"Book","b":"Heart"},"26-27":{"t":"A secret message.","a":"Book","b":"Letter"},"25-27":{"t":"A written contract.","a":"Letter","b":"Ring"},"27-34":{"t":"A bill or payment notice.","a":"Letter","b":"Fish"},"14-28":{"t":"A dishonest man, or his job (French model).","a":"Man","b":"Fox"},"24-28":{"t":"A man in love.","a":"Man","b":"Heart"},"16-29":{"t":"A woman with good prospects.","a":"Woman","b":"Star"},"6-29":{"t":"A woman confused or in doubt.","a":"Woman","b":"Clouds"},"4-30":{"t":"Family harmony.","a":"Lilies","b":"House"},"24-30":{"t":"Mature love.","a":"Lilies","b":"Heart"},"21-31":{"t":"Overcoming an obstacle with effort.","a":"Sun","b":"Mountain"},"31-32":{"t":"Public success and recognition.","a":"Moon","b":"Sun"},"24-32":{"t":"Deep romantic feelings.","a":"Moon","b":"Heart"},"26-33":{"t":"A secret revealed.","a":"Key","b":"Book"},"4-34":{"t":"Real estate investment.","a":"Fish","b":"House"},"24-35":{"t":"Lasting love.","a":"Anchor","b":"Heart"},"34-35":{"t":"Stable income.","a":"Anchor","b":"Fish"},"24-36":{"t":"Painful love.","a":"Cross","b":"Heart"},"33-36":{"t":"A fated solution, relief after hardship.","a":"Cross","b":"Key"}};
+/* App-only extras that are not part of meanings.md: timing estimate (1 days to 4 long), strong or weak weighting,
+    */
+const SPEED={"1":1,"2":1,"3":3,"4":3,"5":4,"6":2,"7":3,"8":3,"9":2,"10":1,"11":2,"12":1,"13":2,"14":2,"15":4,"16":2,"17":2,"18":2,"19":4,"20":2,"21":4,"22":2,"23":3,"24":2,"25":3,"26":3,"27":1,"28":2,"29":2,"30":3,"31":2,"32":2,"33":1,"34":2,"35":3,"36":4};
+const STRONG={"2":[9,16,24,31,33],"-2":[7,8,21,23]};
+const NUANCE={"1":{"a":["movement","news","arrival","speed","momentum"],"n":"incoming news, a visitor, or fast movement","m":"quickly arriving, moving forward, or newly introduced","L":{"g":"messages, fast updates, or something arriving soon","l":"someone approaching, romantic momentum, or a spark of interest","t":"quick thoughts, mental energy, or an urge to reach out","c":"job offers, fast-paced projects, or incoming updates","s":"active back-and-forth banter or news spreading quickly"}},"2":{"a":["luck","lightheartedness","opportunity","brief joy","ease"],"n":"a lucky break, small joy, or lighthearted moment","m":"fortunate, brief, easygoing, or unexpectedly positive","L":{"g":"a small stroke of luck, ease, or a pleasant surprise","l":"flirtatious energy, a fun spark, or low-pressure affection","t":"optimism, feeling relieved, or keeping things light","c":"a small windfall, lucky timing, or a quick win","s":"playful humor, good vibes, or an effortless interaction"}},"3":{"a":["distance","transition","exploration","longing","journey"],"n":"a journey, distance, or gradual transition","m":"distant, moving away, foreign, or slowly progressing","L":{"g":"travel, moving forward, or physical and emotional distance","l":"longing for someone, emotional distance, or exploring where things go","t":"daydreaming, looking at the big picture, or mentally drifting","c":"international business, relocation, or long-term ventures","s":"coming from different circles or drifting apart socially"}},"4":{"a":["stability","comfort","privacy","foundation","familiarity"],"n":"home, safety, or a solid foundation","m":"familiar, grounded, private, or emotionally safe","L":{"g":"home life, security, and established routines","l":"feeling comfortable, safe, and emotionally settled with someone","t":"inward focus, seeking comfort, or feeling at ease","c":"real estate, job security, or working from a stable base","s":"close inner circle, intimate gathering, or familiar territory"}},"5":{"a":["growth","roots","patience","health","longevity"],"n":"deep roots, slow growth, or well-being","m":"deep-rooted, slow-developing, vital, or lasting","L":{"g":"health, patience, and organic long-term development","l":"a slow-burn connection, deep emotional roots, or lasting potential","t":"deep reflection, grounding oneself, or taking time to process","c":"steady long-term growth, seniority, or sustainable wealth","s":"long-standing friendships or deeply established group dynamics"}},"6":{"a":["confusion","uncertainty","doubt","ambiguity","passing fog"],"n":"confusion, mixed signals, or temporary doubt","m":"unclear, uncertain, moody, or hard to read","L":{"g":"ambiguity, temporary confusion, or not having all the facts","l":"mixed signals, uncertainty about intentions, or emotional hesitation","t":"overthinking, mental fog, or feeling conflicted","c":"unclear expectations, market uncertainty, or disorganized plans","s":"misunderstandings, awkward tension, or unspoken assumptions"}},"7":{"a":["complexity","detour","caution","temptation","indirectness"],"n":"a complication, detour, or hidden motive","m":"complicated, indirect, guarded, or tangled","L":{"g":"complications, winding paths, or needing to be strategic","l":"guardedness, jealousy, mixed signals, or an indirect approach","t":"skepticism, calculated thinking, or hiding true thoughts","c":"office politics, complex contracts, or competitive maneuvering","s":"gossip, third-party interference, or subtle social tension"}},"8":{"a":["ending","closure","transformation","pause","exhaustion"],"n":"an ending, pause, or complete shift","m":"ended, drained, dormant, or finalized","L":{"g":"closing a chapter, letting go, or hitting a standstill","l":"emotional withdrawal, ending an old pattern, or shutting down","t":"mental exhaustion, dropping a thought, or accepting closure","c":"leaving a role, ending a project, or financial stagnation","s":"awkward silence, conversation dying out, or distancing from a group"}},"9":{"a":["appreciation","charm","admiration","kindness","pleasure"],"n":"admiration, a kind gesture, or pleasant surprise","m":"charming, appreciated, flattering, or sweet","L":{"g":"gifts, gratitude, beauty, and positive recognition","l":"genuine admiration, sweet gestures, and romantic flattery","t":"fond thoughts, feeling appreciated, or viewing someone warmly","c":"praise, bonuses, creative success, or positive feedback","s":"warm compliments, popularity, and pleasant social energy"}},"10":{"a":["suddenness","cutting","decisiveness","sharpness","break"],"n":"a sudden cut, sharp realization, or abrupt decision","m":"sudden, sharp, decisive, or abruptly ended","L":{"g":"quick decisions, sudden changes, or cutting away what is unnecessary","l":"a sudden shift in dynamic, pulling back abruptly, or a sharp realization","t":"a sudden epiphany, blunt honesty, or cutting off a line of thought","c":"sudden cuts, quick pivots, or decisive action","s":"an abrupt remark, interruption, or sudden shift in room energy"}},"11":{"a":["repetition","friction","tension","debate","intensity"],"n":"repeated friction, inner conflict, or heated debate","m":"repetitive, tense, argumentative, or driven","L":{"g":"ongoing friction, repetitive effort, or physical and mental tension","l":"push-and-pull tension, strong physical chemistry, or recurring misunderstandings","t":"ruminating on loop, self-criticism, or mentally replaying a moment","c":"high-pressure workloads, negotiations, or repetitive tasks","s":"lively debate, clashing opinions, or awkward friction"}},"12":{"a":["chatter","nervousness","excitement","dialogue","buzz"],"n":"conversation, nervous energy, or lively chatter","m":"chatty, restless, anxious, or communicative","L":{"g":"verbal communication, phone calls, and restless energy","l":"fluttery nerves, flirting through banter, or wanting to talk","t":"racing thoughts, nervous excitement, or replaying dialogue","c":"meetings, networking, pitches, and busy communication","s":"group chatter, gossip, and multiple people talking at once"}},"13":{"a":["newness","innocence","smallness","curiosity","playfulness"],"n":"a new beginning, small step, or playful curiosity","m":"new, small, tentative, naive, or lighthearted","L":{"g":"fresh starts, small developments, and open-minded curiosity","l":"early-stage crush, innocent affection, or a tentative dynamic","t":"curiosity, fresh perspective, or feeling unsure how to act","c":"entry-level projects, small investments, or learning something new","s":"playful banter, lighthearted interactions, or a newer dynamic"}},"14":{"a":["caution","strategy","self-protection","cleverness","skepticism"],"n":"caution, self-interest, or strategic thinking","m":"cautious, clever, guarded, or suspicious","L":{"g":"being street-smart, careful observation, and protecting one's interests","l":"guardedness, testing the waters, or keeping emotional cards close","t":"analyzing motives, being skeptical, or thinking strategically","c":"workplace savvy, negotiation strategy, or career self-interest","s":"reading the room carefully or navigating subtle social dynamics"}},"15":{"a":["strength","power","protection","control","dominance"],"n":"strength, authority, or strong protective energy","m":"strong, protective, stubborn, or dominant","L":{"g":"personal power, leadership, and standing firm","l":"protective feelings, strong attraction, or emotional pride","t":"stubbornness, wanting to stay in control, or strong convictions","c":"a boss, financial strength, leadership, or taking charge","s":"a dominant personality in the room or influential figure"}},"16":{"a":["hope","clarity","inspiration","guidance","idealism"],"n":"hope, clarity, or inspiring vision","m":"hopeful, clear, inspiring, or idealized","L":{"g":"clarity, optimism, and feeling guided in the right direction","l":"romantic hope, admiring someone from afar, or feeling aligned","t":"mental clarity, wishful thinking, or seeing the bright side","c":"recognition, creative vision, and promising future plans","s":"standing out positively, shared ideals, or uplifting energy"}},"17":{"a":["change","shift","upgrade","movement","evolution"],"n":"a positive shift, transition, or change of pace","m":"changing, evolving, improving, or transitional","L":{"g":"positive change, relocation, or moving into a new phase","l":"feelings evolving, shifting out of a plateau, or warming up","t":"changing one's mind, adapting, or gaining a new outlook","c":"promotions, role changes, or improving business conditions","s":"shifting group dynamics or changing how people interact"}},"18":{"a":["loyalty","friendship","trust","support","familiarity"],"n":"loyalty, friendship, or reliable support","m":"loyal, friendly, trustworthy, or supportive","L":{"g":"trust, dependability, and close allies","l":"warm affection rooted in friendship, loyalty, or platonic safety","t":"caring genuinely, feeling loyal, or viewing someone as a confidant","c":"trusted colleagues, reliable partnerships, and steady support","s":"camaraderie, supportive friends, and easygoing rapport"}},"19":{"a":["boundaries","distance","solitude","structure","authority"],"n":"a boundary, emotional distance, or solitary space","m":"guarded, distant, formal, or independent","L":{"g":"institutions, independence, and firm boundaries","l":"emotional walls, pulling back into solitude, or guarding one's heart","t":"detachment, retreating into one's head, or self-protection","c":"corporations, official structures, and long-term career standing","s":"keeping aloof in a crowd, formal etiquette, or social distance"}},"20":{"a":["public","social","openness","community","visibility"],"n":"a social setting, public space, or shared environment","m":"public, social, visible, or group-oriented","L":{"g":"events, networking, and public life","l":"keeping things casual in public, social flirting, or outside visibility","t":"thinking about appearances, social perception, or shared spaces","c":"public relations, events, client-facing work, and networking","s":"group dynamics, parties, online spaces, and crowd energy"}},"21":{"a":["obstacle","delay","blockage","heaviness","resistance"],"n":"a delay, emotional block, or stubborn obstacle","m":"blocked, delayed, distant, or difficult","L":{"g":"delays, challenges, and slow progress","l":"emotional hesitation, holding back, or feeling stuck","t":"mental blocks, feeling overwhelmed, or resistance to acting","c":"bureaucracy, stalled projects, or tough hurdles","s":"awkward barriers, lack of privacy, or feeling out of reach"}},"22":{"a":["choice","hesitation","options","indecision","fork"],"n":"a decision, turning point, or set of options","m":"undecided, divided, weighing options, or pivotal","L":{"g":"choices, crossroads, and multiple possibilities","l":"weighing how to act, mixed intentions, or standing at a turning point","t":"indecision, weighing pros and cons, or feeling torn","c":"multiple offers, strategic pivots, or diversifying income","s":"going separate ways, different perspectives, or choosing whom to engage"}},"23":{"a":["worry","erosion","stress","nitpicking","drain"],"n":"nagging worry, stress, or slow erosion","m":"anxious, draining, diminishing, or overthought","L":{"g":"minor stressors, wear and tear, and lingering anxiety","l":"insecurities, fear of vulnerability, or doubts eating at confidence","t":"overthinking details, self-doubt, or mental fatigue","c":"small expenses, creeping stress, or declining efficiency","s":"social anxiety, second-guessing what was said, or draining interactions"}},"24":{"a":["affection","warmth","care","passion","sincerity"],"n":"genuine affection, warmth, or emotional care","m":"loving, heartfelt, warm, or deeply cared for","L":{"g":"love, passion, generosity, and what matters most","l":"real romantic feelings, tenderness, and emotional openness","t":"warmth, genuine care, and leading with emotion","c":"passion projects, generosity, and work you genuinely enjoy","s":"warmth, kindness, and genuine appreciation for others"}},"25":{"a":["commitment","cycle","bond","agreement","continuity"],"n":"a bond, ongoing cycle, or mutual understanding","m":"committed, recurring, connected, or binding","L":{"g":"contracts, commitments, and repeating patterns","l":"deepening attachment, commitment, or an ongoing emotional tie","t":"circling back to the same thoughts or taking a connection seriously","c":"contracts, partnerships, and binding agreements","s":"shared circles, mutual obligations, or recurring group patterns"}},"26":{"a":["secrets","unknowns","privacy","knowledge","depth"],"n":"unspoken feelings, hidden details, or private knowledge","m":"hidden, unspoken, private, or yet to be revealed","L":{"g":"secrets, study, and information not yet out in the open","l":"unspoken feelings, mystery, or keeping emotions private","t":"keeping thoughts to oneself, analyzing quietly, or processing privately","c":"research, confidential data, training, or specialized expertise","s":"unspoken subtext, private side conversations, or guardedness"}},"27":{"a":["message","text","information","expression","document"],"n":"a text, message, or written exchange","m":"communicated, written, documented, or messaged","L":{"g":"emails, texts, documents, and direct information","l":"wanting to text, flirting over messages, or expressing feelings in writing","t":"drafting what to say, thinking about messaging, or organizing thoughts","c":"contracts, applications, emails, and formal announcements","s":"group chats, DMs, and follow-up messages"}},"28":{"a":["masculine_figure","subject","actor","presence"],"n":"the man in question or a key male figure","m":"personally tied to him or driven by his actions","L":{"g":"a central male figure or active presence","l":"the male romantic interest and his personal stance","t":"his direct mindset, ego, and personal perspective","c":"a male colleague, client, or decision-maker","s":"a prominent man in the social interaction"}},"29":{"a":["feminine_figure","subject","querent","presence"],"n":"the woman in question or a key female figure","m":"personally tied to her or centered on her role","L":{"g":"a central female figure or personal perspective","l":"the female partner or how she is positioned in the dynamic","t":"her perspective, intuition, and emotional presence","c":"a female colleague, client, or leader","s":"a prominent woman in the social interaction"}},"30":{"a":["calm","maturity","peace","patience","sincerity"],"n":"calmness, maturity, or quiet sincerity","m":"calm, mature, patient, or peaceful","L":{"g":"peace, maturity, wisdom, and slowing down","l":"mature affection, deep respect, or sensual calm","t":"composure, level-headed reflection, or cooling down emotionally","c":"seniority, ethics, long-term stability, and mentorship","s":"harmonious atmosphere, polite respect, and mature behavior"}},"31":{"a":["clarity","warmth","success","vitality","truth"],"n":"warmth, clarity, or positive energy","m":"bright, clear, energized, or genuinely positive","L":{"g":"success, optimism, clarity, and high vitality","l":"genuine warmth, happiness around someone, and clear attraction","t":"feeling energized, clear-headed, and positive about an interaction","c":"major success, visibility, leadership, and strong achievement","s":"charisma, uplifting energy, and memorable positive vibes"}},"32":{"a":["emotion","impression","intuition","reflection","recognition"],"n":"emotional depth, intuition, or a lasting impression","m":"emotional, reflective, memorable, or intuitive","L":{"g":"reputation, creativity, intuition, and emotional tides","l":"deep romantic attraction, emotional longing, and thinking about someone at night","t":"quiet reflection, emotional impressions, and wondering how one is perceived","c":"public reputation, recognition, and creative influence","s":"social image, reputation, and unspoken emotional undercurrents"}},"33":{"a":["breakthrough","importance","solution","unlocking","certainty"],"n":"a key realization, breakthrough, or crucial detail","m":"important, decisive, unlocked, or significant","L":{"g":"solutions, open doors, and pivotal moments","l":"opening up emotionally, a meaningful connection, or realizing someone matters","t":"a crucial realization, unlocking understanding, or focusing on what is important","c":"solving a problem, key opportunities, and decisive success","s":"a pivotal comment or key moment that shifts the conversation"}},"34":{"a":["flow","abundance","depth","multiplication","movement"],"n":"a deep flow, abundance, or high volume of something","m":"deeply, abundantly, freely flowing, or multiplying","L":{"g":"a high volume of activity, flowing energy, or independence","l":"deep emotions, a flood of feelings, or emotional intensity","t":"overthinking, a racing mind, or processing many details at once","c":"cash flow, business expansion, or financial abundance","s":"lively back-and-forth conversation or widespread social reach"}},"35":{"a":["stability","persistence","grounding","holding_on","security"],"n":"stability, persistence, or holding firmly in place","m":"grounded, steady, persistent, or deeply rooted","L":{"g":"security, long-term commitment, and staying the course","l":"steadfast affection, loyalty, or holding tightly to emotional habits","t":"fixating on a thought, staying grounded, or refusing to budge","c":"job security, steady income, and long-term reliability","s":"a steady presence, reliable bond, or unchanging dynamic"}},"36":{"a":["weight","burden","responsibility","destiny","lesson"],"n":"emotional weight, responsibility, or a heavy burden","m":"heavy, burdensome, serious, or deeply felt","L":{"g":"heavy responsibilities, trials, and deeply meaningful lessons","l":"intense emotional weight, guilt, or feelings that feel heavy to carry","t":"feeling weighed down, taking things very seriously, or internal struggle","c":"heavy workloads, major obligations, or demanding responsibilities","s":"heavy atmosphere, serious topics, or emotional tension"}}};
+const CARDS={};
+DATA.forEach(d=>{const v=d.natureWord==='Positive'?1:d.natureWord==='Negative'?-1:0;
+ CARDS[d.n]={n:d.n,name:d.name,fr:d.fr,inset:d.inset,kw:d.kw,nature:d.nature,natureWord:d.natureWord,person:d.person,incombo:d.incombo,frNote:d.frNote||'',
+  v:STRONG[2].includes(d.n)?2:STRONG[-2].includes(d.n)?-2:v,t:SPEED[d.n],arch:NUANCE[d.n].a,asNoun:NUANCE[d.n].n,asMod:NUANCE[d.n].m,
+  lens:{general:NUANCE[d.n].L.g,love:NUANCE[d.n].L.l,thoughts:NUANCE[d.n].L.t,career:NUANCE[d.n].L.c,social:NUANCE[d.n].L.s},
+  c:{love:d.love,money:d.money,work:d.work,personal:d.personal,health:d.health,general:d.core}}});
+/*GEN-END*/
+
+/* ---------- topics ---------- */
+const QTOPICS=[['love','Love'],['career','Career'],['money','Money'],['school','School'],['family','Family'],['other','Other']];
+/* Older readings used a longer topic list. Their names stay so they still read correctly. */
+const TOPIC_NAME={love:'Love',career:'Career',money:'Money',school:'School',family:'Family',other:'Other',
+ personal:'Thoughts and psychology',work:'Career',social:'Social and group',health:'Health',general:'General'};
+const LENSKEY={love:'love',career:'career',money:'career',school:'career',family:'social',other:'general',personal:'thoughts',work:'career',social:'social',general:'general'};
+const FRKEY={love:'love',career:'work',money:'money',school:'work',family:'personal',other:'general',personal:'personal',work:'work',social:'general',health:'health',general:'general'};
+const LENSNAME={love:'love and feelings',career:'career and money',thoughts:'thoughts and psychology',social:'social and group',general:'general'};
+const tname=t=>TOPIC_NAME[t]||'Other';
+
+/* ---------- spreads (layouts and positions kept from the earlier app) ---------- */
+const mdFmt=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const dayFmt=d=>d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const addDays=(ts,n)=>new Date(ts+n*86400000);
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const SPREADS={
+ 3:{label:'3 cards',menu:'Past, present, future',hint:'Past, present and future, read as one sentence.',kind:'line',n:3,center:1,
+    pos:['Past','Present','Future'],pairs:[[0,1],[1,2]],mirrors:[[0,2]],flank:[0,1,2]},
+ sca:{label:'Situation and advice',menu:'Situation, challenge, advice, outcome',hint:'The situation, what is in the way, what helps, and where it lands.',kind:'line',n:4,center:1,
+    pos:['The situation','The challenge','The advice','The outcome'],pairs:[[0,1],[1,2],[2,3]],mirrors:[[0,3],[1,2]],flank:[0,1,2]},
+ 5:{label:'5 cards',menu:'Heart in the middle',hint:'Background and recent past, the heart in the middle, then near future and outcome.',kind:'line',n:5,center:2,
+    pos:['Background','Recent past','Heart of the matter','Near future','Outcome'],pairs:[[0,1],[1,2],[2,3],[3,4]],mirrors:[[0,4],[1,3]],flank:[1,2,3]},
+ month:{label:'Month ahead',menu:'Month ahead',hint:'One card for the month as a whole, then one for each week.',kind:'line',n:5,center:0,
+    posFn:ts=>['The month at large',...[0,1,2,3].map(w=>'Week '+(w+1)+' ('+mdFmt(addDays(ts,w*7))+' to '+mdFmt(addDays(ts,w*7+6))+')')],
+    pairs:[[0,1],[1,2],[2,3],[3,4]],mirrors:[[1,4],[2,3]]},
+ rel:{label:'Relationship',menu:'Relationship',hint:'You, them, what draws you together, what strains it, what it needs, and where it is heading.',kind:'box',cols:3,n:6,center:2,
+    pos:['You','Them','What draws you together','What strains it','What it needs','Where it is heading'],
+    pairs:[[0,1],[0,2],[1,2],[3,4],[4,5]],mirrors:[[0,5],[1,3]],flank:[0,2,1]},
+ 7:{label:'7 cards',menu:'Heart in the middle',hint:'Three cards behind, the heart in the middle, three ahead, with mirror pairs around the center.',kind:'line',n:7,center:3,
+    pos:['Root','Recent past','Fading influence','Heart of the matter','Near future','Developing','Outcome'],
+    pairs:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]],mirrors:[[0,6],[1,5],[2,4]],flank:[2,3,4]},
+ week:{label:'Week ahead',menu:'Week ahead',hint:'One card for each of the next seven days, starting today.',kind:'line',n:7,center:3,
+    posFn:ts=>range(0,6).map(i=>dayFmt(addDays(ts,i))),
+    pairs:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]],mirrors:[[0,6],[1,5],[2,4]],flank:[2,3,4]},
+ 9:{label:'9 cards',menu:'3 by 3 box',hint:'Top row past, middle row present, bottom row future, with the center card as the heart.',kind:'box',cols:3,n:9,center:4,
+    pos:['Past, left','Past, middle','Past, right','Present, left','Heart of the matter','Present, right','Future, left','Future, middle','Outcome'],
+    pairs:[[0,1],[1,2],[3,4],[4,5],[6,7],[7,8]],mirrors:[[0,8],[2,6],[1,7],[3,5]],flank:[3,4,5]},
+ year:{label:'Year ahead',menu:'Year ahead',hint:'One card for each of the next twelve months, starting this month.',kind:'box',cols:4,n:12,center:null,
+    posFn:ts=>{const d=new Date(ts);return range(0,11).map(i=>new Date(d.getFullYear(),d.getMonth()+i,1).toLocaleDateString(undefined,{month:'short',year:'numeric'}))},
+    pairs:range(0,10).map(i=>[i,i+1]),mirrors:[[0,11],[5,6]]}
+};
+const ORDER=['3','sca','5','month','rel','7','week','9','year'];
+/* Shelf look for each spread: spine title, colour, emblem and height. */
+const SHELF={
+ '3':{spine:'Three cards',c:'#B8798C',e:'moon',h:236},
+ sca:{spine:'Situation',c:'#6E8FB8',e:'key',h:220},
+ '5':{spine:'Heart of five',c:'#8C6FA6',e:'heart',h:252},
+ month:{spine:'Month ahead',c:'#8FA889',e:'leaf',h:230},
+ rel:{spine:'Relationship',c:'#C98B6B',e:'rings',h:262},
+ '7':{spine:'Heart of seven',c:'#5F9A9A',e:'star',h:244},
+ week:{spine:'Week ahead',c:'#C9A15C',e:'sun',h:226},
+ '9':{spine:'Three by three',c:'#7A7FC4',e:'clover',h:248},
+ year:{spine:'Year ahead',c:'#A3866A',e:'crown',h:270}};
+const BOOK_COLORS=['#7A7FC4','#B8798C','#8FA889','#C98B6B','#5F9A9A','#8C6FA6','#C9A15C','#6E8FB8','#A3866A'];
+const BOOK_EMBLEMS=['star','moon','heart','leaf','key','clover','sun','rings','crown'];
+const spreadName=k=>SPREADS[k]?SPREADS[k].menu+' ('+SPREADS[k].n+' cards)':'Spread';
+const posFor=(k,ts)=>{const sp=SPREADS[k];return sp.posFn?sp.posFn(ts):sp.pos};
+
+/* ---------- card name matching (English, French, numbers, small typos) ---------- */
+const EXTRA={1:['horseman'],12:['bird','owls','owl','oiseau'],16:['stars','etoile'],23:['mouse'],22:['crossroad','paths','path','fork','chemin'],11:['birch','rods','rod','verge'],
+ 10:['sickle'],30:['lily','lilly','lys'],9:['flowers'],28:['homme'],29:['femme'],34:['poisson'],6:['nuage'],17:['swan']};
+const ALIASES=[];
+Object.values(CARDS).forEach(c=>{ALIASES.push([norm(c.name),c.n]);ALIASES.push([norm(c.fr).replace(/^(le |la |les |l')/,''),c.n]);(EXTRA[c.n]||[]).forEach(a=>ALIASES.push([a,c.n]))});
+function lev(a,b){const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i]}for(let j=1;j<=n;j++)d[0][j]=j;
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function matchToken(t){
+ if(/^\d+$/.test(t)){const n=+t;return n>=1&&n<=36?n:0}
+ const ex=ALIASES.find(a=>a[0]===t);if(ex)return ex[1];
+ if(t.length>=3){const s=new Set(ALIASES.filter(a=>a[0].startsWith(t)).map(a=>a[1]));if(s.size===1)return [...s][0]}
+ if(t.length>=4){let best=0,bd=9,tie=false;const lim=t.length>=7?2:1;
+  for(const [a,n] of ALIASES){if(a.length<4)continue;const d=lev(t,a);if(d<=lim){if(d<bd){bd=d;best=n;tie=false}else if(d===bd&&n!==best)tie=true}}
+  if(best&&!tie)return best}
+ return 0}
+function parseCards(text,N){
+ const toks=norm(text).split(/[^a-z0-9]+/).filter(Boolean);
+ const nums=[],bad=[],dup=[],extra=[];
+ for(const t of toks){const n=matchToken(t);
+  if(!n){bad.push(t);continue}
+  if(nums.includes(n)){dup.push(n);continue}
+  if(nums.length>=N){extra.push(n);continue}
+  nums.push(n)}
+ return{nums,bad,dup,extra}}
+
+/* ---------- topic and question type detection ---------- */
+function detectTopic(q){
+ const s=norm(q);
+ const T=[['love',/\b(love|relationship|partner|boyfriend|girlfriend|husband|wife|ex|crush|dating|date|marriage|marry|romance|romantic|soulmate|situationship|feelings|text me|ghost\w*|between us|with him|with her|about him|about her|into me|he|him|she)\b/g],
+  ['career',/\b(job|career|work(?! out|s out|ed out|ing out)|boss|interview|promotion|coworker|colleague|business|hired|offer|company|resume|application|applications|applied|internship|intern|hiring|hire)\b/g],
+  ['money',/\b(money|pay|paid|salary|financial|finances|rent|debt|loan|income|afford|invest|savings|bills|raise|budget)\b/g],
+  ['school',/\b(school|class|classes|exam|exams|test|quiz|grade|grades|professor|teacher|college|university|semester|homework|course|courses|gpa|major|degree|study|studying|midterm|midterms|finals|scholarship|campus)\b/g],
+  ['family',/\b(mom|dad|mother|father|sister|brother|siblings?|family|parents?|cousin|aunt|uncle|grandma|grandpa|grandmother|grandfather|son|daughter)\b/g]];
+ let best='other',bc=0;
+ for(const [t,re] of T){const m=s.match(re);let c=m?m.length:0;if(t==='love'&&m)c-=m.filter(w=>/^(he|him|she)$/.test(w)).length*0.5;if(c>bc){bc=c;best=t}}
+ return best}
+const looksYesNo=q=>/^\s*(will|should|is|are|am|does|do|did|can|could|would|has|have|was)\b/i.test(q);
+
+/* ---------- card meanings for a reading ---------- */
+const notes=sget('lenormand.notes.v1',{});
+const saveNotes=()=>sset('lenormand.notes.v1',notes);
+function lensText(c,topic){if(topic==='health')return c.c.health;return c.lens[LENSKEY[topic]||'general']||c.lens.general}
+function frText(c,topic){return c.c[FRKEY[topic]||'general']||c.c.general}
+function pairText(A,B){const k=[A.n,B.n].sort((x,y)=>x-y).join('-');const p=PAIRS[k];return p?p.t:cap(shortPh(A.asNoun,2))+' that is '+shortPh(B.asMod,2)+'.'}
+const isWritten=(A,B)=>!!PAIRS[[A.n,B.n].sort((x,y)=>x-y).join('-')];
+function pairTone(A,B){const s=A.v+B.v;return s>=2?'both bright':s<=-2?'both heavy':'mixed'}
+function neighbors(i,sp){
+ const out=[];
+ if(sp.kind==='line'){if(i>0)out.push([i-1,'left']);if(i<sp.n-1)out.push([i+1,'right'])}
+ else{const cols=sp.cols||3,rows=Math.ceil(sp.n/cols),r=Math.floor(i/cols),c=i%cols;
+  if(c>0)out.push([i-1,'left']);if(c<cols-1&&i+1<sp.n)out.push([i+1,'right']);if(r>0)out.push([i-cols,'above']);if(r<rows-1&&i+cols<sp.n)out.push([i+cols,'below'])}
+ return out}
+function analyze(r){
+ const sp=SPREADS[r.spreadId],topic=r.topic||'other';
+ const cs=r.cards.map(x=>CARDS[x.card]),pos=r.cards.map(x=>x.position);
+ const cx=c=>lensText(c,topic);
+ const mk=([a,b])=>({a,b,text:pairText(cs[a],cs[b]),tone:pairTone(cs[a],cs[b]),written:isWritten(cs[a],cs[b])});
+ const sigs=[];
+ [[r.significator,'you'],[r.sigOther,'the other person']].forEach(([s,role])=>{
+  const n=+s;if(!n)return;const S=CARDS[n];const idx=cs.findIndex(c=>c.n===n);
+  if(idx<0){sigs.push({n,text:S.name+' ('+role+') did not come up in this spread.'});return}
+  const nb=neighbors(idx,sp).map(([j,d])=>cs[j].name+' on the '+d);
+  sigs.push({n,idx,text:S.name+' ('+role+') sits at '+pos[idx]+(nb.length?', with '+nb.join(', '):'')+'.'})});
+ return{sp,pos,cs,topic,cx,pairs:sp.pairs.map(mk),mirrors:sp.mirrors.map(mk),sigs}}
+
+/* ---------- storage ---------- */
+const K={r:'lenormand.v2.readings',b:'lenormand.v2.books',e:'lenormand.v2.entries',cur:'lenormand.v2.current',d:'lenormand.v2.draft'};
+let readings=sget(K.r,null),books=sget(K.b,null),entries=sget(K.e,null);
+function saveAll(){sset(K.r,readings);sset(K.b,books);sset(K.e,entries)}
+function newBook(title,ts){const b={id:uid(),title:title,createdAt:ts||Date.now(),color:BOOK_COLORS[books.length%BOOK_COLORS.length],emblem:BOOK_EMBLEMS[books.length%BOOK_EMBLEMS.length]};books.push(b);return b}
+/* Readings saved by the earlier version become journal entries: your own in "My readings", other people's in a book per name. */
+function importV1(list){
+ let add=0;
+ (Array.isArray(list)?list:[]).forEach(o=>{
+  if(!o||!Array.isArray(o.cards)||!SPREADS[o.spread]||o.cards.length!==SPREADS[o.spread].n)return;
+  const id=o.id||uid();if(readings.some(x=>x.id===id))return;
+  const ts=o.ts||Date.now(),pos=posFor(String(o.spread),ts);
+  const rd={id,createdAt:ts,spreadId:String(o.spread),question:o.question||'',topic:TOPIC_NAME[o.topic]?o.topic:'general',questionType:o.yesno?'yesno':'open',
+   significator:String(o.sigSelf||'0'),sigOther:String(o.sigOther||'0'),drawMode:'unknown',cards:o.cards.map((n,i)=>({position:pos[i],card:n}))};
+  const title=o.who==='other'?'For '+(String(o.name||'').trim()||'others'):'My readings';
+  const bk=books.find(b=>b.title===title)||newBook(title,ts);
+  readings.push(rd);
+  entries.push({id:uid(),readingId:id,bookId:bk.id,notes:o.note?[{ts,text:o.note}]:[],result:o.result||'',createdAt:ts,updatedAt:ts});add++});
+ return add}
+if(!Array.isArray(readings)||!Array.isArray(books)||!Array.isArray(entries)){readings=[];books=[];entries=[];importV1(sget('lenormand.readings.v1',[]));saveAll()}
+let current=sget(K.cur,null);
+if(current&&(!current.reading||!SPREADS[current.reading.spreadId]))current=null;
+const saveCur=()=>sset(K.cur,current);
+const draft=Object.assign({spread:'5',question:'',topic:'other',topicTouched:false,qtype:'open',qtypeTouched:false,sigSelf:'0',sigOther:'0',cards:[],text:''},sget(K.d,{}));
+if(!SPREADS[draft.spread])draft.spread='5';
+const saveDraft=()=>sset(K.d,draft);
+const state={anim:null,bookSel:null,openAnim:false,mountedBook:null,exp:null};
+let theme=sget('lenormand.theme','auto');
+
+/* ---------- icons (drawn shapes only) ---------- */
+const P={
+ books:'<path d="M4 20V5h4v15M8 20V8h4v12M13.5 20.5l-1.2-11.8 3.9-.4 1.2 11.8zM3 20.5h18"/>',
+ journal:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/>',
+ cards:'<rect x="3.5" y="6" width="10" height="14" rx="2" transform="rotate(-8 8.5 13)"/><rect x="10" y="4" width="10" height="14" rx="2" transform="rotate(8 15 11)"/>',
+ chev:'<path d="M6 9l6 6 6-6"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ next:'<path d="M9 5l7 7-7 7"/>',
+ shuffle:'<path d="M3 7h3.5c2 0 3.2 1 4.3 2.7l2.4 4.6C14.3 16 15.5 17 17.5 17H21M3 17h3.5c1.2 0 2.1-.4 2.9-1.1M15 8.1c.7-.7 1.6-1.1 2.5-1.1H21M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+ hand:'<path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 7-6.5 7-2.6 0-4-1.2-5.4-3.4L3.7 14a1.5 1.5 0 0 1 2.5-1.6L8 14.5"/>',
+ save:'<path d="M6 3.5h12v17l-6-4-6 4z"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ pen:'<path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ out:'<path d="M12 3v12M7 10l5 5 5-5M5 19h14"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ move:'<path d="M4 12h13M13 7l5 5-5 5M4 5v14"/>',
+ swirl:'<path d="M3 15c3-8 11-10 14-5s-2 8-5 6 0-7 6-7 5 4 3 6"/>',
+ moon:'<path d="M15 3a9 9 0 1 0 6 13.5A7.5 7.5 0 0 1 15 3z" fill="currentColor" stroke="none"/>',
+ key:'<circle cx="8" cy="8" r="4.5"/><path d="M11.2 11.2L20 20M16.5 16.5l2-2M18.5 18.5l2-2"/>',
+ heart:'<path d="M12 20s-7.5-4.6-9-9.3C2 7 4.6 4.5 7.4 4.5c1.9 0 3.5 1 4.6 2.6 1.1-1.6 2.7-2.6 4.6-2.6 2.8 0 5.4 2.5 4.4 6.2C19.5 15.4 12 20 12 20z" fill="currentColor" stroke="none"/>',
+ leaf:'<path d="M5 19C5 10 11 4 20 4c0 9-6 15-15 15zM5 19l8-8"/>',
+ star:'<path d="M12 2.5c.9 5.6 2.9 7.6 9.5 9.5-6.6 1.9-8.6 3.9-9.5 9.5-.9-5.6-2.9-7.6-9.5-9.5 6.6-1.9 8.6-3.9 9.5-9.5z" fill="currentColor" stroke="none"/>',
+ sun:'<circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+ rings:'<circle cx="9" cy="13" r="5.5"/><circle cx="15" cy="13" r="5.5"/><path d="M13 4.5l2-2 2 2-2 2z" fill="currentColor"/>',
+ clover:'<circle cx="12" cy="7.5" r="3.4" fill="currentColor"/><circle cx="7.5" cy="12" r="3.4" fill="currentColor"/><circle cx="16.5" cy="12" r="3.4" fill="currentColor"/><circle cx="12" cy="15.5" r="3.4" fill="currentColor"/><path d="M12 15.5c0 3 1 5 3 6.5"/>',
+ crown:'<path d="M3.5 18l1.5-10 5 4.5 2-7 2 7 5-4.5 1.5 10zM4 21h16"/>'
+};
+const svg=(n,cls)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'+(cls?' class="'+cls+'"':'')+'>'+(P[n]||'')+'</svg>';
+const FLOURISH='<svg class="flourish" viewBox="0 0 150 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 9h46c8 0 10-7 16-7s7 6 2 7-6-5 1-6M148 9h-46c-8 0-10 7-16 7s-7-6-2-7 6 5-1 6"/><path d="M75 4c.6 3 1.6 4 4.6 4.6-3 .6-4 1.6-4.6 4.6-.6-3-1.6-4-4.6-4.6 3-.6 4-1.6 4.6-4.6z" fill="currentColor" stroke="none"/></svg>';
+
+/* ---------- card pictures ----------
+   Each card loads from cards/<number>.svg and the back from cards/back.svg, so new art drops in with no code changes.
+   If a picture is missing, a plain drawn card takes its place. */
+const cardImg=(n,eager)=>{const c=CARDS[n];return '<img class="cimg" src="cards/'+n+'.svg" alt="'+esc(c.n+'. '+c.name)+'" data-n="'+n+'"'+(eager?'':' loading="lazy"')+' draggable="false">'};
+const backImg=()=>'<img class="cimg" src="cards/back.svg" alt="" data-n="back" draggable="false">';
+document.addEventListener('error',e=>{
+ const t=e.target;if(!(t instanceof HTMLImageElement)||!t.classList.contains('cimg'))return;
+ const n=t.dataset.n,d=document.createElement('div');
+ if(n==='back')d.className='cback';
+ else{const c=CARDS[n];d.className='cface';d.setAttribute('role','img');d.setAttribute('aria-label',t.alt);d.innerHTML='<b>'+c.n+'</b><span>'+esc(c.name)+'</span>'}
+ t.replaceWith(d)},true);
+
+/* ---------- toast, sheet, copy, confirm, export ---------- */
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},2600)}
+let sheetReturn=null,sheetResolve=null;
+function openSheet(html,wide){
+ sheetReturn=document.activeElement;
+ const box=$('#sheetBox');box.className='box'+(wide?' wide':'');
+ box.innerHTML='<button type="button" class="iconbtn x" data-act="closeSheet" aria-label="Close">'+svg('x')+'</button>'+html;
+ $('#sheet').hidden=false;box.scrollTop=0;
+ const f=box.querySelector('input,textarea,[data-focus]')||box.querySelector('.x');if(f)f.focus({preventScroll:true})}
+function closeSheet(v){
+ if($('#sheet').hidden)return;$('#sheet').hidden=true;$('#sheetBox').innerHTML='';
+ if(sheetResolve){const r=sheetResolve;sheetResolve=null;r(!!v)}
+ if(sheetReturn&&document.contains(sheetReturn))sheetReturn.focus({preventScroll:true});sheetReturn=null}
+function confirmBox(title,text,ok){
+ return new Promise(res=>{openSheet('<h2 id="sheetTitle">'+esc(title)+'</h2><p class="hint" style="margin:6px 0 20px">'+esc(text)+'</p>'+
+  '<div class="row"><button type="button" class="btn danger" data-act="sheetYes" data-focus>'+svg('trash')+esc(ok)+'</button><button type="button" class="btn soft" data-act="closeSheet">Cancel</button></div>');sheetResolve=res})}
+function showText(title,text){openSheet('<h2 id="sheetTitle">'+esc(title)+'</h2><p class="hint" style="margin-bottom:12px">Copying was blocked here, so select the text below and copy it.</p><textarea readonly rows="12" id="showTxt">'+esc(text)+'</textarea>');const t=$('#showTxt');t.focus();t.select()}
+function copyText(text,label){
+ const fail=()=>showText(label,text);
+ try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast('Copied '+label),fail);else fail()}catch(e){fail()}}
+function exportSheet(name,text,type){
+ state.exp={name,text,type};
+ openSheet('<h2 id="sheetTitle">Export ready</h2><p class="hint" style="margin-bottom:14px">'+esc(name)+'. Download it as a file, or copy the text if downloads are blocked where you opened this app.</p>'+
+  '<div class="row" style="margin-bottom:14px"><button type="button" class="btn" data-act="expDownload" data-focus>'+svg('out')+'Download file</button><button type="button" class="btn soft" data-act="expCopy">'+svg('copy')+'Copy text</button></div>'+
+  '<textarea readonly rows="8" aria-label="Export text">'+esc(text)+'</textarea>')}
+let dlApi=null;
+try{const u=window.claude&&window.claude.use&&window.claude.use('downloads');if(u&&u.then)u.then(x=>{dlApi=x},()=>{})}catch(e){}
+function downloadFile(name,text,type){
+ if(dlApi){dlApi.save({filename:name,data:text}).then(()=>toast('Saved '+name),err=>{const c=err&&err.code;toast(c==='declined'?'Download cancelled':c==='rate_limited'?'One moment, then try again':'Saving is not available here. Use Copy text.')});return}
+ try{const url=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Download started. If nothing appears, use Copy text.')}
+ catch(e){toast('Downloads are blocked here. Use Copy text.')}}
+
+/* ---------- dates ---------- */
+const fmtDate=ts=>new Date(ts).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+const fmtTime=ts=>new Date(ts).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'book';
+
+/* ---------- Copy for Claude ---------- */
+function sigLine(r){
+ const a=+r.significator?CARDS[+r.significator].name+' (you)':'',b=+r.sigOther?CARDS[+r.sigOther].name+' (other person)':'';
+ return [a,b].filter(Boolean).join(', ')||'None'}
+function claudeText(r){
+ const a=analyze(r),sp=a.sp,lens=LENSNAME[r.topic==='health'?'general':(LENSKEY[r.topic]||'general')];
+ const pl=p=>a.cs[p.a].name+' + '+a.cs[p.b].name+(p.written?' (written combination)':'')+': '+p.text;
+ const L=['Please interpret this Lenormand reading (French tradition, 36 card deck).','',
+  'Question: '+(r.question||'(no question written)'),
+  'Topic: '+tname(r.topic),
+  'Question type: '+(r.questionType==='yesno'?'Yes or no':'Open question'),
+  'Significator: '+sigLine(r),
+  'Spread: '+spreadName(r.spreadId),
+  'Date: '+fmtDate(r.createdAt)+(r.drawMode==='auto'?' (cards drawn by the app)':r.drawMode==='manual'?' (cards drawn by hand)':''),
+  '','POSITIONS',...a.cs.map((c,i)=>(i+1)+'. '+a.pos[i]+': '+c.name),
+  '','CARD NOTES (meaning through the '+lens+' lens | as a subject | as a describer | French school note)',
+  ...a.cs.map((c,i)=>(i+1)+'. '+c.name+' | '+a.cx(c)+' | '+c.asNoun+' | '+c.asMod+' | '+lead(frText(c,r.topic))+(notes[c.n]?' | my note: '+notes[c.n]:'')),
+  '','NEIGHBOR PAIRS (the first card is the subject, the second describes it)',...a.pairs.map(pl),
+  '','MIRROR PAIRS (cards opposite each other)',...a.mirrors.map(pl)];
+ if(a.sigs.length)L.push('','SIGNIFICATOR PLACEMENT',...a.sigs.map(s=>s.text));
+ L.push('','HOW TO READ IT',
+  '1. Use only the card data above. Do not add outside meanings or predict beyond what the cards say.',
+  '2. Translate every card through the '+lens+' lens. Do not recite keywords.',
+  '3. Read neighbor pairs as one blended idea: the first card is the subject and the second describes it.',
+  sp.flank?'4. Point out push and pull around the center card ('+a.pos[sp.flank[1]]+'): do the cards on either side lean the same way or opposite ways?':'4. Point out where bright and heavy cards sit next to each other.',
+  '5. Use the mirror pairs and earlier against later cards to show how things move from start to finish.',
+  '6. Keep the position order, tie everything back to the question, and skip disclaimers.',
+  '7. Keep it to about 250 words unless I ask for more.',
+  'Format: '+(r.questionType==='yesno'?'a bolded yes, no or not yet in 2 to 3 sentences':'a bolded direct answer in 2 to 3 sentences')+', then what is happening now, what led here, and where it goes next.');
+ return L.join('\n')}
+
+/* ---------- navigation, top bar and quick pick ---------- */
+const NAV=[['spreads','Spreads','books'],['journal','Journal','journal'],['cards','Cards','cards']];
+function renderChrome(section,title){
+ $('#nav').innerHTML=NAV.map(([id,l,ic])=>'<button type="button" data-act="nav" data-v="'+id+'" class="'+(id===section?'on':'')+'"'+(id===section?' aria-current="page"':'')+'>'+svg(ic)+l+'</button>').join('');
+ $('#themes').innerHTML=['auto','light','dark'].map(v=>'<button type="button" data-act="theme" data-v="'+v+'" class="'+(theme===v?'on':'')+'" aria-pressed="'+(theme===v)+'">'+cap(v)+'</button>').join('');
+ $('#ttl').textContent=title||'';
+ $('#qp').innerHTML='<button type="button" class="qp-btn" id="qpBtn" data-act="qp" aria-haspopup="true" aria-expanded="false">Quick pick'+svg('chev')+'</button>'}
+function openQP(){
+ const qp=$('#qp');if(qp.querySelector('.qp-menu')){closeQP();return}
+ const m=document.createElement('div');m.className='qp-menu';m.setAttribute('role','menu');
+ m.innerHTML=ORDER.map(k=>'<button type="button" role="menuitem" data-act="quick" data-v="'+k+'"><span class="dot" style="--c:'+SHELF[k].c+'"></span>'+esc(SPREADS[k].menu)+'<small>'+SPREADS[k].n+'</small></button>').join('');
+ qp.appendChild(m);$('#qpBtn').setAttribute('aria-expanded','true');m.querySelector('button').focus()}
+function closeQP(){const m=$('.qp-menu');if(m)m.remove();const b=$('#qpBtn');if(b)b.setAttribute('aria-expanded','false')}
+function setNav(open){document.body.classList.toggle('navopen',open);$('#menuBtn').setAttribute('aria-expanded',String(open));if(open){const b=$('#nav button.on')||$('#nav button');if(b)b.focus()}}
+
+/* ---------- routing ---------- */
+function go(h){if(location.hash==='#'+h)render();else location.hash=h}
+function render(){
+ closeQP();setNav(false);if(!$('#sheet').hidden)closeSheet();
+ const p=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('/'),page=p[0]||'spreads';
+ if(page!=='book')state.mountedBook=null;
+ switch(page){
+  case 'ask':viewAsk(p[1]);break;
+  case 'pick':viewPick();break;
+  case 'reading':viewReading();break;
+  case 'r':viewSaved(p[1]);break;
+  case 'journal':viewJournal();break;
+  case 'book':viewBook(p[1]);return;
+  case 'cards':viewCards();break;
+  default:viewShelf()}
+ window.scrollTo(0,0)}
+window.addEventListener('hashchange',render);
+
+/* ---------- bookshelf ----------
+   Structure and motion follow the Bookshelf component by starc007 on 21st.dev: a row of spines, and the one you pick
+   slides out, turns to show its cover while the others make room. Rebuilt here in plain CSS and JavaScript. */
+function shelfHTML(items){
+ return '<div class="shelf" data-shelf>'+items.map(it=>
+  '<button type="button" class="bk'+(it.cls?' '+it.cls:'')+'" data-act="'+it.act+'" data-v="'+esc(it.id)+'" style="--c:'+it.c+';--h:'+it.h+'px" aria-label="'+esc(it.label)+'">'+
+  '<span class="bk3d"><span class="spine">'+svg(it.e)+'<span class="st">'+esc(it.spine)+'</span><span class="sn">'+esc(it.count)+'</span></span>'+
+  '<span class="cover">'+svg(it.e)+'<b>'+esc(it.title)+'</b><small>'+esc(it.sub)+'</small></span></span></button>').join('')+'</div>'}
+/* Lay the spines out in rows that fit the screen, each on its own plank. */
+function layoutShelf(){
+ $$('[data-shelf]').forEach(sh=>{
+  const bks=[...sh.querySelectorAll('.bk')];if(!bks.length)return;
+  const w=sh.clientWidth-16,per=Math.max(3,Math.floor((w+5)/51));
+  const rows=Math.ceil(bks.length/per),size=Math.ceil(bks.length/rows);
+  sh.innerHTML='';
+  for(let i=0;i<bks.length;i+=size){const row=document.createElement('div');row.className='shelfrow';bks.slice(i,i+size).forEach(b=>{b.classList.remove('out','lft','make-l','make-r');row.appendChild(b)});
+   const pl=document.createElement('div');pl.className='plank';sh.appendChild(row);sh.appendChild(pl)}})}
+let shelfBusy=false;
+function pullBook(btn,done){
+ if(shelfBusy)return;
+ if(reduced()){done();return}
+ shelfBusy=true;
+ const row=btn.parentElement,bks=[...row.querySelectorAll('.bk')],i=bks.indexOf(btn);
+ const left=bks.length>1&&i>=bks.length/2;
+ bks.forEach((b,j)=>{if(left&&j<i)b.classList.add('make-l');if(!left&&j>i)b.classList.add('make-r')});
+ btn.classList.add('out');if(left)btn.classList.add('lft');
+ setTimeout(()=>{shelfBusy=false;done()},820)}
+let resizeT;
+window.addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(layoutShelf,150)});
+
+/* ---------- Spreads: the shelf ---------- */
+function viewShelf(){
+ renderChrome('spreads','Spreads');
+ $('#view').innerHTML='<div class="stack"><div><p class="eyebrow">Spreads</p><h1>Pick a book from the shelf</h1>'+FLOURISH+
+  '<p class="hint">Each book is a spread. Tap one and it opens to the question page.</p></div>'+
+  shelfHTML(ORDER.map(k=>({act:'spread',id:k,c:SHELF[k].c,h:SHELF[k].h,e:SHELF[k].e,spine:SHELF[k].spine,count:SPREADS[k].n,title:SPREADS[k].menu,sub:SPREADS[k].n+' cards',label:spreadName(k)})))+
+  '<section class="paper swirl"><h3>Doing several readings in a row?</h3><p class="hint" style="margin-top:6px">Use Quick pick in the top corner on any page. It skips the shelf and goes straight to the question page for that spread.</p></section></div>';
+ layoutShelf()}
+
+/* ---------- question page ---------- */
+function startSpread(k){
+ if(draft.spread!==k){draft.spread=k}
+ draft.cards=[];draft.text='';draft.question='';draft.topicTouched=false;draft.qtypeTouched=false;draft.topic='other';draft.qtype='open';
+ saveDraft();go('ask/'+k)}
+function sigButton(which,label){
+ const n=+draft[which];
+ return '<button type="button" class="sigbtn" data-act="sigpick" data-v="'+which+'">'+(n?'<span class="thumb">'+cardImg(n,true)+'</span>':'<span class="none"></span>')+
+  '<span><b>'+label+'</b><span>'+(n?esc(CARDS[n].name):'None')+'</span></span></button>'}
+function viewAsk(k){
+ if(k&&SPREADS[k]&&k!==draft.spread){draft.spread=k;draft.cards=[];draft.text='';saveDraft()}
+ k=draft.spread;const sp=SPREADS[k],sh=SHELF[k];
+ renderChrome('spreads','Ask your question');
+ $('#view').innerHTML='<div class="stack">'+
+  '<section class="paper swirl"><div class="askhead"><div class="minicover" style="--c:'+sh.c+'">'+svg(sh.e)+'</div>'+
+   '<div><p class="eyebrow">'+sp.n+' cards</p><h1>'+esc(sp.menu)+'</h1><p class="hint" style="margin-top:6px">'+esc(sp.hint)+'</p>'+
+   '<button type="button" class="btn sm soft" data-act="nav" data-v="spreads" style="margin-top:12px">'+svg('books')+'Back to the shelf</button></div></div>'+
+   '<div class="poschips" aria-label="Positions">'+posFor(k,Date.now()).map((p,i)=>'<span>'+(i+1)+'. '+esc(p)+'</span>').join('')+'</div></section>'+
+  '<section class="paper stack">'+
+   '<div><label class="lab" for="q">Your question</label><textarea id="q" rows="3" placeholder="What do you want to ask?">'+esc(draft.question)+'</textarea></div>'+
+   '<div><span class="lab" id="topicLab">Topic</span><div class="chips" id="topics" role="group" aria-labelledby="topicLab">'+QTOPICS.map(([v,l])=>'<button type="button" class="chip'+(draft.topic===v?' on':'')+'" data-act="topic" data-v="'+v+'" aria-pressed="'+(draft.topic===v)+'">'+l+'</button>').join('')+'</div></div>'+
+   '<div><span class="lab" id="qtLab">Question type</span><div class="chips" id="qtypes" role="group" aria-labelledby="qtLab">'+[['open','Open question'],['yesno','Yes or no']].map(([v,l])=>'<button type="button" class="chip'+(draft.qtype===v?' on':'')+'" data-act="qtype" data-v="'+v+'" aria-pressed="'+(draft.qtype===v)+'">'+l+'</button>').join('')+'</div></div>'+
+   '<div><span class="lab">Significator <span class="mut">(optional)</span></span><div class="sigs">'+sigButton('sigSelf','Card for you')+sigButton('sigOther','Card for another person')+'</div>'+
+    '<p class="hint" style="margin-top:8px">Pick any card from the deck to stand for you, and one for someone else if the question is about them. Leave them on None to skip.</p></div>'+
+  '</section>'+
+  '<div class="go"><button type="button" class="btn big" data-act="drawme">'+svg('shuffle')+'Draw for me</button><button type="button" class="btn big soft" data-act="drewown">'+svg('hand')+'I drew my own</button></div>'+
+ '</div>'}
+function syncChips(id,val){$$('#'+id+' .chip').forEach(b=>{const on=b.dataset.v===val;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
+function sigSheet(which){
+ const cur=+draft[which];
+ openSheet('<h2 id="sheetTitle">'+(which==='sigSelf'?'Card for you':'Card for another person')+'</h2><p class="hint" style="margin-bottom:14px">Tap a card, or choose None.</p>'+
+  '<div class="row" style="margin-bottom:16px"><button type="button" class="btn sm'+(cur?' soft':'')+'" data-act="sigset" data-w="'+which+'" data-v="0" data-focus>None</button>'+
+  '<button type="button" class="btn sm soft" data-act="sigset" data-w="'+which+'" data-v="29">Woman</button><button type="button" class="btn sm soft" data-act="sigset" data-w="'+which+'" data-v="28">Man</button></div>'+
+  '<div class="grid36">'+Object.values(CARDS).map(c=>'<button type="button" class="gcard" data-act="sigset" data-w="'+which+'" data-v="'+c.n+'">'+(cur===c.n?'<span class="ord">'+svg('check')+'</span>':'')+cardImg(c.n)+'<span class="cap"><small>'+c.n+'</small>'+esc(c.name)+'</span></button>').join('')+'</div>',true)}
+function newReading(cards,mode){
+ const ts=Date.now(),pos=posFor(draft.spread,ts);
+ return{id:uid(),createdAt:ts,spreadId:draft.spread,question:draft.question.trim(),topic:draft.topic,questionType:draft.qtype,significator:draft.sigSelf,sigOther:draft.sigOther,drawMode:mode,
+  cards:cards.map((n,i)=>({position:pos[i],card:n}))}}
+function rnd(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
+function drawForMe(){
+ const N=SPREADS[draft.spread].n,pool=range(1,36),cards=[];
+ while(cards.length<N)cards.push(pool.splice(rnd(pool.length),1)[0]);
+ current={reading:newReading(cards,'auto'),entryId:null};saveCur();state.anim='deal';go('reading')}
+
+/* ---------- I drew my own: the deck in pick mode ---------- */
+function viewPick(){
+ const sp=SPREADS[draft.spread];
+ renderChrome('spreads','Tap the cards you drew');
+ $('#view').innerHTML='<div class="stack">'+
+  '<section class="paper pickbar" aria-live="polite"><div class="row"><div style="min-width:0"><p class="eyebrow">'+esc(sp.menu)+' · '+sp.n+' cards</p><h2 id="pkTitle"></h2></div></div>'+
+   '<div class="slots" id="slots"></div>'+
+   '<div class="row"><button type="button" class="btn sm soft" data-act="pkUndo" id="pkUndo">'+svg('back')+'Undo</button><button type="button" class="btn sm soft" data-act="pkClear" id="pkClear">Clear</button><span class="spacer"></span>'+
+   '<button type="button" class="btn sm" data-act="pkDone" id="pkDone">Show the reading'+svg('next')+'</button></div></section>'+
+  '<div><label class="lab" for="cardText">Or type them in order</label><input type="text" id="cardText" autocomplete="off" spellcheck="false" placeholder="Rider, Clover, Fish" value="'+esc(draft.text)+'"><p class="hint" id="pkStatus" style="margin-top:6px"></p></div>'+
+  '<div class="grid36" id="pkGrid"></div></div>';
+ refreshPick(null)}
+function refreshPick(parsed){
+ const sp=SPREADS[draft.spread],N=sp.n,cs=draft.cards,pos=posFor(draft.spread,Date.now()),left=N-cs.length;
+ $('#pkTitle').textContent=left?'Card '+(cs.length+1)+' of '+N+': '+pos[cs.length]:'All '+N+' cards are in';
+ $('#slots').innerHTML=pos.map((p,i)=>{const n=cs[i];return '<div class="slot'+(i===cs.length?' next':'')+'">'+(n?cardImg(n,true):'<span class="emp">'+(i+1)+'</span>')+'<span class="lbl" title="'+esc(p)+'">'+esc(n?CARDS[n].name:p)+'</span></div>'}).join('');
+ $('#pkGrid').innerHTML=Object.values(CARDS).map(c=>{const k=cs.indexOf(c.n);return '<button type="button" class="gcard" data-act="pk" data-v="'+c.n+'"'+(k>=0||!left?' disabled':'')+' aria-label="'+esc(c.n+'. '+c.name)+(k>=0?', already picked as card '+(k+1):'')+'">'+(k>=0?'<span class="ord">'+(k+1)+'</span>':'')+cardImg(c.n)+'<span class="cap"><small>'+c.n+'</small>'+esc(c.name)+'</span></button>'}).join('');
+ $('#pkUndo').disabled=!cs.length;$('#pkClear').disabled=!cs.length;$('#pkDone').disabled=!!left;
+ let h='';
+ if(parsed){
+  if(parsed.bad.length)h+='Not recognized: '+parsed.bad.join(', ')+'. ';
+  if(parsed.dup.length)h+='Each card appears once, so the repeat of '+[...new Set(parsed.dup)].map(n=>CARDS[n].name).join(', ')+' was skipped. ';
+  if(parsed.extra.length)h+='This spread takes '+N+' cards, so '+parsed.extra.map(n=>CARDS[n].name).join(', ')+' was left out. '}
+ $('#pkStatus').textContent=h+(left?left+' left to pick.':'Ready.')}
+const syncPickText=()=>{draft.text=draft.cards.map(n=>CARDS[n].name).join(', ');const t=$('#cardText');if(t)t.value=draft.text};
+
+/* ---------- reading screen ---------- */
+function spotHTML(r,a,i,up,hid){
+ const c=a.cs[i],isSig=a.sigs.some(s=>s.idx===i);
+ return '<div class="spot'+(isSig?' sig':'')+(hid?' hid':'')+'" style="--i:'+i+'"><div class="c3d"><div class="flip'+(up?' up':'')+'"><div class="face">'+cardImg(c.n,true)+'</div><div class="face bf">'+backImg()+'</div></div></div>'+
+  '<span class="pl">'+esc(a.pos[i])+'</span><span class="pn">'+esc(c.name)+'</span></div>'}
+function readingHTML(r,ctx){
+ const a=analyze(r),sp=a.sp,anim=ctx.anim;
+ const entry=ctx.entry,bk=entry?books.find(b=>b.id===entry.bookId):null;
+ const pl=p=>'<li><b>'+esc(a.cs[p.a].name)+' + '+esc(a.cs[p.b].name)+'</b><span class="tag">'+(p.written?'written combination':'subject and describer')+'</span><br>'+esc(p.text)+'</li>';
+ let actions;
+ if(bk)actions='<div class="savedline">'+svg('check')+'Saved in '+esc(bk.title)+'<button type="button" class="btn sm soft" data-act="toEntry" data-v="'+entry.id+'">Open in journal</button><button type="button" class="btn sm" data-act="copyClaude" data-v="'+r.id+'">'+svg('copy')+'Copy for Claude</button></div>';
+ else actions='<div class="actions"><button type="button" class="btn" data-act="saveSheet">'+svg('save')+'Save to journal</button><button type="button" class="btn gold" data-act="copyClaude" data-v="'+r.id+'">'+svg('copy')+'Copy for Claude</button></div>';
+ const again=ctx.isCurrent?'<div class="actions"><button type="button" class="btn sm soft" data-act="again">'+svg('shuffle')+'Another '+esc(sp.menu.toLowerCase())+' reading</button><button type="button" class="btn sm soft" data-act="nav" data-v="spreads">'+svg('books')+'Pick a different spread</button></div>':'';
+ return '<div class="stack">'+
+  '<section class="paper swirl rhead"><p class="eyebrow">'+esc(spreadName(r.spreadId))+'</p><p class="q">'+esc(r.question||'No question written')+'</p>'+
+   '<div class="meta"><span>'+esc(fmtDate(r.createdAt))+'</span><span>'+esc(tname(r.topic))+'</span><span>'+(r.questionType==='yesno'?'Yes or no':'Open question')+'</span>'+(sigLine(r)!=='None'?'<span>Significator: '+esc(sigLine(r))+'</span>':'')+'</div></section>'+
+  '<section class="dealwrap" id="dealwrap" aria-label="The cards in their positions"><div class="board '+sp.kind+'" style="--n:'+sp.n+';--cols:'+(sp.cols||3)+'">'+a.cs.map((c,i)=>spotHTML(r,a,i,!anim,anim==='deal')).join('')+'</div>'+
+   (anim==='deal'?'<div class="deckpile" hidden><span class="h1x">'+backImg()+'</span><span class="h2x">'+backImg()+'</span><span>'+backImg()+'</span></div>':'')+'</section>'+
+  (anim?'<div class="dealbar" id="dealbar"><span class="mut" id="dealmsg"></span><button type="button" class="btn sm soft" data-act="skipdeal">Skip</button></div>':'')+
+  '<div class="after stack'+(anim?' wait':'')+'" id="after">'+actions+again+
+   '<section class="paper"><div class="secttl">'+svg('cards')+'<h2>Card by card</h2></div><ul class="cbc">'+a.cs.map((c,i)=>
+    '<li><div>'+cardImg(c.n)+'</div><div><span class="pl">'+(i+1)+'. '+esc(a.pos[i])+'</span><h3>'+esc(c.name)+'</h3><p>'+esc(cap(sent(a.cx(c))))+'</p>'+
+    '<p class="fr">French school: '+esc(lead(frText(c,a.topic)))+'</p>'+(notes[c.n]?'<p class="fr">Your note: '+esc(notes[c.n])+'</p>':'')+'</div></li>').join('')+'</ul></section>'+
+   '<section class="paper"><div class="secttl">'+svg('swirl')+'<h2>Neighbors</h2></div><p class="hint" style="margin-bottom:12px">Cards side by side read as one idea. The first card is the subject and the second describes it.</p><ul class="pairs">'+a.pairs.map(pl).join('')+'</ul></section>'+
+   '<section class="paper"><div class="secttl">'+svg('rings')+'<h2>Mirrors</h2></div><p class="hint" style="margin-bottom:12px">Cards opposite each other around the center speak to each other.</p><ul class="pairs">'+a.mirrors.map(pl).join('')+'</ul></section>'+
+   (a.sigs.length?'<section class="paper"><div class="secttl">'+svg('star')+'<h2>Significators</h2></div><div class="stack" style="gap:8px">'+a.sigs.map(s=>'<p>'+esc(s.text)+'</p>').join('')+'</div></section>':'')+
+  '</div></div>'}
+function viewReading(){
+ renderChrome('spreads','Your reading');
+ if(!current){
+  $('#view').innerHTML='<section class="paper empty">'+svg('cards')+'<h2>No reading open</h2><p class="hint" style="margin:8px 0 18px">Pick a spread from the shelf to start one.</p><button type="button" class="btn" data-act="nav" data-v="spreads">'+svg('books')+'Go to the shelf</button></section>';return}
+ const entry=current.entryId?entries.find(e=>e.id===current.entryId):null;
+ if(current.entryId&&!entry){current.entryId=null;saveCur()}
+ const anim=state.anim;state.anim=null;
+ $('#view').innerHTML=readingHTML(current.reading,{anim,entry,isCurrent:true});
+ if(anim)runDeal(anim,current.reading)}
+function viewSaved(id){
+ renderChrome('journal','Saved reading');
+ const r=readings.find(x=>x.id===id),entry=r&&entries.find(e=>e.readingId===id);
+ if(!r){$('#view').innerHTML='<section class="paper empty"><h2>That reading is gone</h2><p class="hint" style="margin:8px 0 18px">It may have been deleted.</p><button type="button" class="btn" data-act="nav" data-v="journal">'+svg('journal')+'Go to the journal</button></section>';return}
+ $('#view').innerHTML='<div class="row" style="margin-bottom:16px">'+(entry?'<button type="button" class="btn sm soft" data-act="toEntry" data-v="'+entry.id+'">'+svg('back')+'Back to the book</button>':'')+'</div>'+readingHTML(r,{anim:null,entry,isCurrent:false})}
+
+/* ---------- shuffle and deal ----------
+   The deal follows the Card Deal component on 21st.dev: each card rises from a lower corner, turned nearly edge on,
+   and untwists into its place as the next one starts, while a soft light behind the spread grows with every card. */
+let dealToken=0,skipDeal=null;
+async function runDeal(mode,r){
+ const wrap=$('#dealwrap');if(!wrap)return;
+ const spots=[...wrap.querySelectorAll('.spot')],flips=spots.map(s=>s.querySelector('.flip')),n=spots.length;
+ const sp=SPREADS[r.spreadId],cols=sp.kind==='box'?sp.cols:n;
+ const my=++dealToken;
+ const msg=t=>{const m=$('#dealmsg');if(m)m.textContent=t};
+ const finish=()=>{
+  if(my!==dealToken)return;dealToken++;skipDeal=null;
+  spots.forEach(s=>{s.classList.remove('hid');s.querySelector('.c3d').getAnimations().forEach(x=>x.cancel())});
+  flips.forEach(f=>f.classList.add('up'));wrap.style.setProperty('--form',1);
+  const dp=wrap.querySelector('.deckpile');if(dp)dp.hidden=true;
+  const af=$('#after');if(af)af.classList.remove('wait');const bar=$('#dealbar');if(bar)bar.hidden=true};
+ skipDeal=finish;
+ if(reduced()){finish();return}
+ if(mode==='reveal'){
+  msg('Turning them over');
+  for(let i=0;i<n;i++){await wait(i?200:350);if(my!==dealToken)return;flips[i].classList.add('up')}
+  await wait(650);finish();return}
+ spots.forEach(s=>s.classList.add('hid'));wrap.style.setProperty('--form',0);
+ const dp=wrap.querySelector('.deckpile');dp.hidden=false;msg('Shuffling');
+ const [h1,h2]=[dp.querySelector('.h1x'),dp.querySelector('.h2x')];
+ for(let k=0;k<2;k++){
+  const o={duration:420,easing:'cubic-bezier(.4,0,.2,1)'};
+  h1.animate([{transform:'none'},{transform:'translate(-46px,-6px) rotate(-12deg)'},{transform:'none'}],o);
+  await h2.animate([{transform:'none'},{transform:'translate(46px,-10px) rotate(12deg)'},{transform:'none'}],o).finished.catch(()=>{});
+  if(my!==dealToken)return}
+ msg('Dealing');
+ const dr=dp.getBoundingClientRect(),dc={x:dr.left+dr.width/2,y:dr.top+dr.height/2};
+ const STEP=n>7?120:170,FLY=820;let landed=0;
+ spots.forEach((s,i)=>{
+  const c=s.querySelector('.c3d'),rc=c.getBoundingClientRect();
+  const dx=dc.x-(rc.left+rc.width/2),dy=dc.y-(rc.top+rc.height/2),side=(i%cols)<cols/2?-1:1;
+  setTimeout(()=>{
+   if(my!==dealToken)return;
+   s.classList.remove('hid');if(i===n-1)dp.hidden=true;
+   const an=c.animate([
+    {transform:'translate3d('+dx+'px,'+dy+'px,0) rotateX(28deg) rotateY('+(-side*62)+'deg) rotateZ('+(-side*40)+'deg) scale(.82)'},
+    {offset:.55,transform:'translate3d('+(dx*.22)+'px,'+(dy*.22-18)+'px,110px) rotateX(9deg) rotateY('+(-side*18)+'deg) rotateZ('+(-side*10)+'deg) scale(1.03)'},
+    {transform:'none'}],{duration:FLY,easing:'cubic-bezier(.22,1,.36,1)'});
+   an.onfinish=()=>{if(my!==dealToken)return;flips[i].classList.add('up');landed++;wrap.style.setProperty('--form',String(landed/n))}},i*STEP)});
+ await wait((n-1)*STEP+FLY+700);
+ finish()}
+
+/* ---------- saving to the journal ---------- */
+function saveSheet(){
+ const list=books.map(b=>'<button type="button" data-act="saveTo" data-v="'+b.id+'"><span class="sw" style="--c:'+b.color+'"></span>'+esc(b.title)+'<small>'+entries.filter(e=>e.bookId===b.id).length+'</small></button>').join('');
+ openSheet('<h2 id="sheetTitle">Save to journal</h2><p class="hint">Choose a book. You can move the entry to another book later.</p>'+
+  (list?'<div class="booklist">'+list+'</div>':'<p class="hint" style="margin:14px 0">You have no books yet. Start one below.</p>')+
+  '<label class="lab" for="nbName">Or start a new book</label><div class="row"><input type="text" id="nbName" placeholder="Career, or a person\'s name" style="flex:1;min-width:180px"><button type="button" class="btn sm" data-act="saveNew">'+svg('plus')+'Create and save</button></div>')}
+function saveToBook(bookId){
+ if(!current)return;const r=current.reading;
+ if(!readings.some(x=>x.id===r.id))readings.push(r);
+ const e={id:uid(),readingId:r.id,bookId,notes:[],result:'',createdAt:Date.now(),updatedAt:Date.now()};
+ entries.push(e);current.entryId=e.id;saveAll();saveCur();closeSheet();
+ toast('Saved in '+books.find(b=>b.id===bookId).title);render()}
+
+/* ---------- journal library ---------- */
+function bookItems(){
+ return books.map(b=>{const c=entries.filter(e=>e.bookId===b.id).length;
+  return{act:'openBook',id:b.id,c:b.color,h:200+hash(b.id)%70,e:b.emblem||'star',spine:b.title,count:c,title:b.title,sub:c+(c===1?' entry':' entries'),label:b.title+', '+c+(c===1?' entry':' entries')}})
+  .concat([{act:'newBook',id:'new',c:'transparent',h:210,e:'plus',spine:'New book',count:'',title:'New book',sub:'',label:'Start a new book',cls:'newbk'}])}
+function viewJournal(){
+ renderChrome('journal','Journal');
+ $('#view').innerHTML='<div class="stack"><div><p class="eyebrow">Journal</p><h1>Your library</h1>'+FLOURISH+
+  '<p class="hint">Each book holds readings on one topic or one person. Everything stays on this device, with no account.</p></div>'+
+  shelfHTML(bookItems())+
+  (books.length?'':'<section class="paper empty">'+svg('journal')+'<h2>No books yet</h2><p class="hint" style="margin-top:8px">Save a reading from the reading screen, or tap New book on the shelf.</p></section>')+
+  '<div class="row"><button type="button" class="btn soft" data-act="newBook">'+svg('plus')+'New book</button>'+(books.length?'<button type="button" class="btn soft" data-act="exportAll">'+svg('out')+'Export library</button>':'')+'</div>'+
+  '<section class="paper"><h2>Restore from a backup</h2><p class="hint" style="margin:6px 0 12px">Paste a library export from this app, or a backup from the earlier version. Entries you already have are skipped.</p>'+
+   '<textarea id="bkIn" rows="4" placeholder="Paste the backup text here"></textarea><div class="row" style="margin-top:12px"><button type="button" class="btn soft" data-act="restore">Restore</button></div></section></div>';
+ layoutShelf()}
+function bookNameSheet(mode,bk){
+ openSheet('<h2 id="sheetTitle">'+(mode==='rename'?'Rename this book':'New book')+'</h2><p class="hint" style="margin-bottom:12px">'+(mode==='rename'?'Give it a new title.':'Name it after a topic or a person.')+'</p>'+
+  '<input type="text" id="bookName" maxlength="60" value="'+esc(bk?bk.title:'')+'" placeholder="Career, or a person\'s name">'+
+  '<div class="row" style="margin-top:16px"><button type="button" class="btn" data-act="'+(mode==='rename'?'renameDo':'newBookDo')+'"'+(bk?' data-v="'+bk.id+'"':'')+'>'+(mode==='rename'?'Save the title':'Create the book')+'</button><button type="button" class="btn soft" data-act="closeSheet">Cancel</button></div>')}
+function exportAll(){
+ const d={app:'lenormand-on-the-go',version:2,exportedAt:new Date().toISOString(),books,entries,readings:readings.filter(r=>entries.some(e=>e.readingId===r.id)),cardNotes:notes};
+ exportSheet('lenormand-library-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(d,null,1),'application/json')}
+function bookMarkdown(bk){
+ const list=entries.filter(e=>e.bookId===bk.id).sort((a,b)=>a.createdAt-b.createdAt);
+ const L=['# '+bk.title,'','Exported '+fmtDate(Date.now())+' from Lenormand on the Go. '+list.length+(list.length===1?' entry.':' entries.')];
+ list.forEach(e=>{const r=readings.find(x=>x.id===e.readingId);if(!r)return;
+  L.push('','## '+fmtDate(r.createdAt)+': '+(r.question||'No question written'),'',
+   '- Spread: '+spreadName(r.spreadId),'- Topic: '+tname(r.topic),'- Question type: '+(r.questionType==='yesno'?'Yes or no':'Open question'),'- Significator: '+sigLine(r));
+  if(e.result)L.push('- How it turned out: '+({yes:'Came true',partly:'Partly',no:'Did not come true'})[e.result]);
+  L.push('','Cards:',...r.cards.map((x,i)=>(i+1)+'. '+x.position+': '+CARDS[x.card].name));
+  if(e.notes.length)L.push('','Notes:',...e.notes.map(n=>'- '+fmtTime(n.ts)+': '+n.text.replace(/\n+/g,' ')))});
+ return L.join('\n')+'\n'}
+function restore(){
+ let d;try{d=JSON.parse($('#bkIn').value)}catch(e){toast('That does not look like a backup');return}
+ let add=0;
+ if(d&&Array.isArray(d.books)&&Array.isArray(d.entries)&&Array.isArray(d.readings)){
+  const map={};
+  d.books.forEach(b=>{if(!b||!b.id||!b.title)return;const have=books.find(x=>x.id===b.id)||books.find(x=>x.title===b.title);
+   if(have)map[b.id]=have.id;else{books.push({id:b.id,title:String(b.title),createdAt:b.createdAt||Date.now(),color:b.color||BOOK_COLORS[books.length%9],emblem:b.emblem||BOOK_EMBLEMS[books.length%9]});map[b.id]=b.id}});
+  d.readings.forEach(r=>{if(r&&r.id&&SPREADS[r.spreadId]&&Array.isArray(r.cards)&&!readings.some(x=>x.id===r.id))readings.push(r)});
+  d.entries.forEach(e=>{if(!e||!e.id||!map[e.bookId]||entries.some(x=>x.id===e.id)||!readings.some(x=>x.id===e.readingId))return;
+   entries.push({id:e.id,readingId:e.readingId,bookId:map[e.bookId],notes:Array.isArray(e.notes)?e.notes:[],result:e.result||'',createdAt:e.createdAt||Date.now(),updatedAt:e.updatedAt||Date.now()});add++});
+  if(d.cardNotes&&typeof d.cardNotes==='object')Object.assign(notes,d.cardNotes)}
+ else if(d&&Array.isArray(d.readings)){add=importV1(d.readings);if(d.notes&&typeof d.notes==='object')Object.assign(notes,d.notes)}
+ else{toast('That does not look like a backup');return}
+ saveAll();saveNotes();toast('Restored '+add+(add===1?' entry':' entries'));viewJournal()}
+
+/* ---------- a book, opened ---------- */
+const bookEntries=id=>entries.filter(e=>e.bookId===id).sort((a,b)=>b.createdAt-a.createdAt);
+const wideBook=()=>{try{return matchMedia('(min-width:1100px)').matches}catch(e){return false}};
+function contentsHTML(bk,list,sel){
+ return '<p class="eyebrow">Contents</p><h2>'+esc(bk.title)+'</h2><p class="hint">'+list.length+(list.length===1?' entry':' entries')+'</p>'+
+  (list.length?'<ul class="contents">'+list.map(e=>{const r=readings.find(x=>x.id===e.readingId);if(!r)return '';
+   return '<li><button type="button" data-act="entry" data-v="'+e.id+'" class="'+(sel===e.id?'on':'')+'"><span class="d">'+esc(fmtDate(r.createdAt))+' · '+esc(SPREADS[r.spreadId].menu)+'</span>'+
+    '<span class="qq">'+esc(r.question||'No question written')+'</span><span class="cc">'+r.cards.map(x=>esc(CARDS[x.card].name)).join(' · ')+'</span></button></li>'}).join('')+'</ul>'
+  :'<div class="empty">'+svg('pen')+'<p class="hint">This book is empty. Save a reading to it from the reading screen.</p><button type="button" class="btn sm" data-act="nav" data-v="spreads" style="margin-top:14px">'+svg('books')+'Do a reading</button></div>')}
+function entryHTML(bk,list,e){
+ const r=readings.find(x=>x.id===e.readingId);if(!r)return '';
+ const i=list.indexOf(e),prev=list[i-1],next=list[i+1];
+ return '<button type="button" class="btn sm soft only-sm" data-act="contents" style="margin-bottom:14px">'+svg('back')+'Contents</button>'+
+  '<p class="eyebrow">'+esc(fmtDate(r.createdAt))+'</p><h2 style="margin-top:4px">'+esc(r.question||'No question written')+'</h2>'+
+  '<div class="meta"><span>'+esc(spreadName(r.spreadId))+'</span><span>'+esc(tname(r.topic))+'</span><span>'+(r.questionType==='yesno'?'Yes or no':'Open question')+'</span></div>'+
+  '<div class="thumbs">'+r.cards.map(x=>'<figure>'+cardImg(x.card)+'<figcaption>'+esc(x.position)+'</figcaption></figure>').join('')+'</div>'+
+  '<div class="row"><button type="button" class="btn sm" data-act="openR" data-v="'+r.id+'">'+svg('cards')+'Open the reading</button><button type="button" class="btn sm gold" data-act="copyClaude" data-v="'+r.id+'">'+svg('copy')+'Copy for Claude</button></div>'+
+  '<h3 style="margin:22px 0 8px">How did it turn out?</h3><div class="seg">'+[['','Not yet'],['yes','Came true'],['partly','Partly'],['no','Did not']].map(([v,l])=>'<button type="button" class="chip'+((e.result||'')===v?' on':'')+'" data-act="result" data-v="'+v+'" data-e="'+e.id+'" aria-pressed="'+((e.result||'')===v)+'">'+l+'</button>').join('')+'</div>'+
+  '<h3 style="margin:22px 0 4px">Notes</h3>'+(e.notes.length?'<ul class="notes">'+e.notes.map(n=>'<li><time>'+esc(fmtTime(n.ts))+'</time><p>'+esc(n.text)+'</p></li>').join('')+'</ul>':'<p class="hint" style="margin-bottom:10px">No notes yet. Write what happened as it unfolds.</p>')+
+  '<label class="sr" for="noteIn">New note</label><textarea id="noteIn" rows="3" placeholder="Write a note. It is saved with the date and time."></textarea>'+
+  '<div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-act="addNote" data-e="'+e.id+'">'+svg('pen')+'Save note</button></div>'+
+  '<div class="row" style="margin-top:22px"><button type="button" class="btn sm soft" data-act="moveSheet" data-e="'+e.id+'">'+svg('move')+'Move to another book</button><button type="button" class="btn sm danger" data-act="delEntry" data-e="'+e.id+'">'+svg('trash')+'Delete entry</button></div>'+
+  '<div class="pnav"><button type="button" class="btn sm soft" data-act="flip" data-v="'+(prev?prev.id:'')+'" data-dir="-1"'+(prev?'':' disabled')+'>'+svg('back')+'Newer</button>'+
+  '<button type="button" class="btn sm soft" data-act="flip" data-v="'+(next?next.id:'')+'" data-dir="1"'+(next?'':' disabled')+'>Older'+svg('next')+'</button></div>'}
+function viewBook(id){
+ const bk=books.find(b=>b.id===id);if(!bk){go('journal');return}
+ renderChrome('journal',bk.title);
+ const list=bookEntries(id);
+ if(state.bookSel&&!list.some(e=>e.id===state.bookSel))state.bookSel=null;
+ if(!state.bookSel&&wideBook()&&list.length)state.bookSel=list[0].id;
+ const sel=state.bookSel,se=sel&&list.find(e=>e.id===sel);
+ const cover=state.openAnim&&!reduced();state.openAnim=false;
+ $('#view').innerHTML='<div class="stack"><div class="row"><button type="button" class="btn sm soft" data-act="nav" data-v="journal">'+svg('back')+'Library</button><span class="spacer"></span>'+
+  '<button type="button" class="btn sm soft" data-act="renameBook" data-v="'+id+'">'+svg('pen')+'Rename</button><button type="button" class="btn sm soft" data-act="exportBook" data-v="'+id+'">'+svg('out')+'Export</button>'+
+  '<button type="button" class="btn sm danger" data-act="delBook" data-v="'+id+'">'+svg('trash')+'Delete book</button></div>'+
+  '<div class="tome" style="--c:'+bk.color+'"><div class="pages">'+
+   '<div class="page l'+(se?' hidesm':'')+'" id="pgL">'+contentsHTML(bk,list,sel)+'</div>'+
+   '<div class="page r'+(se?'':' hidesm')+'" id="pgR">'+(se?entryHTML(bk,list,se):'<div class="empty">'+svg(bk.emblem||'star')+'<p class="hint">Pick an entry from the contents.</p></div>')+'</div></div>'+
+   (cover?'<div class="tcover" id="tcover"><div>'+svg(bk.emblem||'star')+'<b>'+esc(bk.title)+'</b></div></div>':'')+'</div></div>';
+ state.mountedBook=id;window.scrollTo(0,0);
+ if(cover){const c=$('#tcover');requestAnimationFrame(()=>c.classList.add('opening'));setTimeout(()=>{if(c)c.remove()},1050)}}
+/* Turning to another page: the page swings on its spine edge, the new content swings back in. */
+async function turnPage(fn,dir){
+ const el=wideBook()?$('#pgR'):($('#pgR').classList.contains('hidesm')?$('#pgL'):$('#pgR'));
+ if(!el||reduced()){fn();return}
+ el.style.transformOrigin=dir<0?'100% 50%':'0 50%';
+ await el.animate([{transform:'rotateY(0)'},{transform:'rotateY('+(dir<0?90:-90)+'deg)'}],{duration:230,easing:'ease-in'}).finished.catch(()=>{});
+ fn();
+ const el2=wideBook()?$('#pgR'):($('#pgR').classList.contains('hidesm')?$('#pgL'):$('#pgR'));
+ el2.style.transformOrigin=dir<0?'0 50%':'100% 50%';
+ el2.animate([{transform:'rotateY('+(dir<0?-90:90)+'deg)'},{transform:'rotateY(0)'}],{duration:280,easing:'ease-out'})}
+function showEntry(eid,dir){
+ const id=state.mountedBook,bk=books.find(b=>b.id===id);if(!bk)return;
+ turnPage(()=>{state.bookSel=eid;const list=bookEntries(id),se=list.find(e=>e.id===eid);
+  $('#pgR').innerHTML=se?entryHTML(bk,list,se):'';
+  $('#pgL').innerHTML=contentsHTML(bk,list,eid);
+  $('#pgL').classList.toggle('hidesm',!!se);$('#pgR').classList.toggle('hidesm',!se);
+  const v=$('.tome');if(v&&v.getBoundingClientRect().top<0)v.scrollIntoView({block:'start'})},dir)}
+function refreshBook(){const y=window.scrollY;viewBook(state.mountedBook);window.scrollTo(0,y)}
+function moveSheet(eid){
+ const e=entries.find(x=>x.id===eid);if(!e)return;
+ const others=books.filter(b=>b.id!==e.bookId);
+ openSheet('<h2 id="sheetTitle">Move to another book</h2>'+(others.length?'<div class="booklist">'+others.map(b=>'<button type="button" data-act="moveTo" data-e="'+eid+'" data-v="'+b.id+'"><span class="sw" style="--c:'+b.color+'"></span>'+esc(b.title)+'<small>'+entries.filter(x=>x.bookId===b.id).length+'</small></button>').join('')+'</div>':'<p class="hint" style="margin:10px 0">There is no other book yet. Start one below.</p>')+
+  '<label class="lab" for="nbName">Or move it to a new book</label><div class="row"><input type="text" id="nbName" placeholder="Book title" style="flex:1;min-width:180px"><button type="button" class="btn sm" data-act="moveNew" data-e="'+eid+'">'+svg('plus')+'Create and move</button></div>')}
+function removeEntry(eid){
+ const e=entries.find(x=>x.id===eid);if(!e)return;
+ entries=entries.filter(x=>x.id!==eid);
+ if(!entries.some(x=>x.readingId===e.readingId))readings=readings.filter(r=>r.id!==e.readingId);
+ if(current&&current.entryId===eid){current.entryId=null;saveCur()}}
+
+/* ---------- cards page ---------- */
+let cardQ='';
+function cardGrid(){
+ const q=norm(cardQ.trim());
+ const list=Object.values(CARDS).filter(c=>!q||String(c.n)===q||norm(c.name+' '+c.fr+' '+c.kw).includes(q));
+ return list.length?list.map(c=>'<button type="button" class="gcard" data-act="cardOpen" data-v="'+c.n+'">'+cardImg(c.n)+'<span class="cap"><small>'+c.n+'</small>'+esc(c.name)+'</span></button>').join(''):'<p class="hint">No card matches that.</p>'}
+function viewCards(){
+ renderChrome('cards','Cards');
+ $('#view').innerHTML='<div class="stack"><div><p class="eyebrow">The deck</p><h1>All 36 cards</h1>'+FLOURISH+'<p class="hint">Tap a card to see its meaning and the thought behind it.</p></div>'+
+  '<div><label class="sr" for="cq">Search the cards</label><input type="text" id="cq" autocomplete="off" placeholder="Search by name, number, French name or keyword" value="'+esc(cardQ)+'"></div>'+
+  '<div class="grid36" id="cgrid">'+cardGrid()+'</div></div>'}
+function cardSheet(n){
+ const c=CARDS[n];if(!c)return;
+ const spd=['','Fast, days','Moderate, weeks','Slower, months','Slow, many months or longer'][c.t];
+ const combos=Object.entries(PAIRS).filter(([k])=>k.split('-').map(Number).includes(c.n)).sort((x,y)=>x[0].localeCompare(y[0],undefined,{numeric:true}));
+ const li=(l,t)=>'<li><b>'+l+':</b> '+esc(sent(t))+'</li>';
+ openSheet('<div class="detail"><div class="big">'+cardImg(c.n,true)+'</div><div class="dl">'+
+  '<div><p class="eyebrow">Card '+c.n+' · '+esc(c.inset)+'</p><h2 id="sheetTitle">'+esc(c.name)+'</h2><p class="mut">'+esc(c.fr)+'</p>'+
+   '<div class="tagrow"><span class="'+(c.v>0?'good':c.v<0?'bad':'')+'">'+esc(c.natureWord)+'</span><span>Timing: '+spd+'</span></div></div>'+
+  '<section><h3>Meaning</h3><p>'+esc(c.c.general)+'</p><p class="hint" style="margin-top:6px">Keywords: '+esc(c.kw)+'</p></section>'+
+  '<section><h3>The thought behind it</h3><p>'+esc(c.incombo)+'</p><ul style="margin-top:8px"><li><b>As a subject:</b> '+esc(c.asNoun)+'.</li><li><b>As a describer:</b> '+esc(c.asMod)+'.</li><li><b>Core themes:</b> '+esc(c.arch.join(', ').replace(/_/g,' '))+'.</li></ul></section>'+
+  '<section><h3>By kind of question</h3><ul>'+li('General',c.lens.general)+li('Love and feelings',c.lens.love)+li('Thoughts and psychology',c.lens.thoughts)+li('Career and money',c.lens.career)+li('Social and group',c.lens.social)+'</ul></section>'+
+  '<section><h3>French school notes</h3><ul>'+li('Love',c.c.love)+li('Money',c.c.money)+li('Work',c.c.work)+li('Personal',c.c.personal)+li('Health',c.c.health)+li('As a person',c.person)+(c.frNote?li('French note',c.frNote):'')+'</ul></section>'+
+  (combos.length?'<section><h3>Written combinations</h3><ul>'+combos.map(([k,p])=>'<li><b>'+esc(p.a)+' + '+esc(p.b)+':</b> '+esc(p.t)+'</li>').join('')+'</ul></section>':'')+
+  '<section><h3>Your note</h3><label class="sr" for="cardNote">Your note for this card</label><textarea id="cardNote" data-card="'+c.n+'" rows="3" placeholder="Optional. It shows up in every reading this card appears in.">'+esc(notes[c.n]||'')+'</textarea></section>'+
+ '</div></div>',true)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+ if(e.target.id==='sheet'){closeSheet();return}
+ if(e.target.id==='scrim'){setNav(false);return}
+ if(e.target.closest('#menuBtn')){setNav(!document.body.classList.contains('navopen'));return}
+ if(!e.target.closest('#qp'))closeQP();
+ const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+ const act=b.dataset.act,v=b.dataset.v;
+ switch(act){
+  case 'nav':go(v);break;
+  case 'theme':theme=v;sset('lenormand.theme',theme);applyTheme();$$('#themes button').forEach(x=>{x.classList.toggle('on',x.dataset.v===theme);x.setAttribute('aria-pressed',String(x.dataset.v===theme))});break;
+  case 'qp':openQP();break;
+  case 'quick':closeQP();startSpread(v);break;
+  case 'spread':pullBook(b,()=>startSpread(v));break;
+  case 'closeSheet':closeSheet();break;
+  case 'sheetYes':closeSheet(true);break;
+  case 'topic':draft.topic=v;draft.topicTouched=true;saveDraft();syncChips('topics',v);break;
+  case 'qtype':draft.qtype=v;draft.qtypeTouched=true;saveDraft();syncChips('qtypes',v);break;
+  case 'sigpick':sigSheet(v);break;
+  case 'sigset':draft[b.dataset.w]=v;saveDraft();closeSheet();viewAsk(draft.spread);break;
+  case 'drawme':drawForMe();break;
+  case 'drewown':draft.cards=[];draft.text='';saveDraft();go('pick');break;
+  case 'pk':{const n=+v,N=SPREADS[draft.spread].n;if(!draft.cards.includes(n)&&draft.cards.length<N){draft.cards.push(n);syncPickText();saveDraft();refreshPick(null)}break}
+  case 'pkUndo':draft.cards.pop();syncPickText();saveDraft();refreshPick(null);break;
+  case 'pkClear':draft.cards=[];syncPickText();saveDraft();refreshPick(null);break;
+  case 'pkDone':if(draft.cards.length===SPREADS[draft.spread].n){current={reading:newReading(draft.cards,'manual'),entryId:null};saveCur();state.anim='reveal';go('reading')}break;
+  case 'skipdeal':if(skipDeal)skipDeal();break;
+  case 'again':startSpread(current.reading.spreadId);break;
+  case 'copyClaude':{const r=(current&&current.reading.id===v)?current.reading:readings.find(x=>x.id===v);if(r)copyText(claudeText(r),'the reading for Claude');break}
+  case 'saveSheet':saveSheet();break;
+  case 'saveTo':saveToBook(v);break;
+  case 'saveNew':{const t=$('#nbName').value.trim();if(!t){toast('Give the new book a title');$('#nbName').focus();break}const bk=books.find(x=>x.title===t)||newBook(t);saveToBook(bk.id);break}
+  case 'toEntry':{const en=entries.find(x=>x.id===v);if(en){state.bookSel=en.id;go('book/'+en.bookId)}break}
+  case 'openBook':pullBook(b,()=>{state.openAnim=true;state.bookSel=null;go('book/'+v)});break;
+  case 'newBook':bookNameSheet('new');break;
+  case 'newBookDo':{const t=$('#bookName').value.trim();if(!t){toast('Give the book a title');break}if(books.some(x=>x.title===t)){toast('You already have a book with that title');break}newBook(t);saveAll();closeSheet();viewJournal();toast('Started '+t);break}
+  case 'renameBook':bookNameSheet('rename',books.find(x=>x.id===v));break;
+  case 'renameDo':{const bk=books.find(x=>x.id===v),t=$('#bookName').value.trim();if(!bk||!t)break;bk.title=t;saveAll();closeSheet();refreshBook();break}
+  case 'exportAll':exportAll();break;
+  case 'exportBook':{const bk=books.find(x=>x.id===v);if(bk)exportSheet(slug(bk.title)+'.md',bookMarkdown(bk),'text/markdown');break}
+  case 'expDownload':if(state.exp)downloadFile(state.exp.name,state.exp.text,state.exp.type);break;
+  case 'expCopy':if(state.exp)copyText(state.exp.text,state.exp.name);break;
+  case 'restore':restore();break;
+  case 'delBook':{const bk=books.find(x=>x.id===v);if(!bk)break;const c=entries.filter(x=>x.bookId===v).length;
+   const ok=await confirmBox('Delete '+bk.title+'?',c?'This deletes the book and its '+c+(c===1?' entry':' entries')+' forever. There is no undo.':'This deletes the book forever. There is no undo.','Delete forever');
+   if(ok){entries.filter(x=>x.bookId===v).map(x=>x.id).forEach(removeEntry);books=books.filter(x=>x.id!==v);saveAll();toast('Deleted '+bk.title);go('journal')}break}
+  case 'entry':showEntry(v,1);break;
+  case 'flip':if(v)showEntry(v,+b.dataset.dir);break;
+  case 'contents':turnPage(()=>{$('#pgL').classList.remove('hidesm');$('#pgR').classList.add('hidesm')},-1);break;
+  case 'openR':go('r/'+v);break;
+  case 'result':{const en=entries.find(x=>x.id===b.dataset.e);if(en){en.result=v;en.updatedAt=Date.now();saveAll();$$('.seg .chip').forEach(x=>{const on=x.dataset.v===v;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))})}break}
+  case 'addNote':{const en=entries.find(x=>x.id===b.dataset.e),t=$('#noteIn').value.trim();if(!en)break;if(!t){toast('Write something first');$('#noteIn').focus();break}
+   en.notes.push({ts:Date.now(),text:t});en.updatedAt=Date.now();saveAll();refreshBook();toast('Note saved');break}
+  case 'moveSheet':moveSheet(b.dataset.e);break;
+  case 'moveTo':case 'moveNew':{const en=entries.find(x=>x.id===b.dataset.e);if(!en)break;let bk;
+   if(act==='moveNew'){const t=$('#nbName').value.trim();if(!t){toast('Give the new book a title');break}bk=books.find(x=>x.title===t)||newBook(t)}else bk=books.find(x=>x.id===v);
+   if(!bk)break;en.bookId=bk.id;en.updatedAt=Date.now();saveAll();closeSheet();state.bookSel=null;toast('Moved to '+bk.title);refreshBook();break}
+  case 'delEntry':{const en=entries.find(x=>x.id===b.dataset.e);if(!en)break;
+   const ok=await confirmBox('Delete this entry?','The reading and all of its notes are deleted forever. There is no undo.','Delete forever');
+   if(ok){removeEntry(en.id);saveAll();state.bookSel=null;toast('Entry deleted');refreshBook()}break}
+  case 'cardOpen':cardSheet(+v);break;
+ }});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='q'){draft.question=t.value;
+  if(!draft.topicTouched){draft.topic=detectTopic(t.value);syncChips('topics',draft.topic)}
+  if(!draft.qtypeTouched){draft.qtype=looksYesNo(t.value)?'yesno':'open';syncChips('qtypes',draft.qtype)}
+  saveDraft()}
+ else if(t.id==='cardText'){const p=parseCards(t.value,SPREADS[draft.spread].n);draft.text=t.value;draft.cards=p.nums;saveDraft();refreshPick(p)}
+ else if(t.id==='cq'){cardQ=t.value;$('#cgrid').innerHTML=cardGrid()}
+ else if(t.id==='cardNote'){const n=t.dataset.card;if(t.value.trim())notes[n]=t.value.trim();else delete notes[n];saveNotes()}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(!$('#sheet').hidden){closeSheet();return}if($('.qp-menu')){closeQP();$('#qpBtn').focus();return}if(document.body.classList.contains('navopen')){setNav(false);$('#menuBtn').focus();return}}
+ const bk=e.target.closest&&e.target.closest('.bk');
+ if(bk&&/^Arrow(Left|Right|Up|Down)$/.test(e.key)){const all=[...bk.closest('[data-shelf]').querySelectorAll('.bk')],i=all.indexOf(bk),j=i+(/Left|Up/.test(e.key)?-1:1);if(all[j]){all[j].focus();e.preventDefault()}}
+ const m=e.target.closest&&e.target.closest('.qp-menu');
+ if(m&&/^Arrow(Up|Down)$/.test(e.key)){const all=[...m.querySelectorAll('button')],i=all.indexOf(e.target),j=(i+(e.key==='ArrowUp'?-1:1)+all.length)%all.length;all[j].focus();e.preventDefault()}});
+
+/* ---------- theme and start ---------- */
+function applyTheme(){const r=document.documentElement;if(theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',theme)}
+applyTheme();
+render();
+})();
+
+</script>
+</body>
+</html>
